@@ -1,0 +1,1422 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="大アルカナ22枚を引いて、いまの自分をいたわるひとことを受け取るセルフケアタロット。">
+<title>セルフケアタロット</title>
+<style>body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+</head>
+<body>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Shippori+Mincho:wght@500;700&family=Zen+Maru+Gothic:wght@400;500;700&display=swap">
+<style>
+/* Layout: 一列の静かな卓。見出しとタブ → 引き方・テーマ → 卓(山札/呼吸/扇/引いたカード) → 読み → ひとこと → 記録。図鑑は別タブ。 */
+:root {
+  --bg: #ECEAF3;          /* 明け方の藤鼠 */
+  --bg-glow: #F8F5FB;
+  --surface: #F7F5FB;
+  --fg: #2A2842;          /* 藍墨 */
+  --fg-soft: #5F5C7A;
+  --line: #CDC9DC;
+  --accent: #6B4F96;      /* 藤紫 */
+  --accent-fg: #FFFFFF;
+  --gold: #8C6A2A;        /* 金茶 */
+  --card-back: #2C2A52;
+  --card-back-line: #CBAA62;
+  --card-face: #F6F1E6;   /* 絵柄の余白と同じ生成り */
+  --card-ink: #2A2842;
+  --shadow: 42 40 66;
+  --font-display: "Shippori Mincho", "Hiragino Mincho ProN", "Yu Mincho", serif;
+  --font-body: "Zen Maru Gothic", "Hiragino Maru Gothic ProN", "Hiragino Sans", "Yu Gothic", sans-serif;
+  --font-latin: "Cormorant Garamond", "Times New Roman", serif;
+  --card-ratio: 848 / 1264; /* 絵柄の縦横比 */
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #15142A; --bg-glow: #23214A; --surface: #1F1D3B; --fg: #E8E5F2; --fg-soft: #A9A5C6; --line: #36335E;
+    --accent: #BBA6E6; --accent-fg: #1A1830; --gold: #D6B872;
+    --card-back: #33306A; --card-back-line: #D6B872; --card-face: #F6F1E6; --card-ink: #2A2842; --shadow: 5 4 16;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #15142A; --bg-glow: #23214A; --surface: #1F1D3B; --fg: #E8E5F2; --fg-soft: #A9A5C6; --line: #36335E;
+  --accent: #BBA6E6; --accent-fg: #1A1830; --gold: #D6B872;
+  --card-back: #33306A; --card-back-line: #D6B872; --card-face: #F6F1E6; --card-ink: #2A2842; --shadow: 5 4 16;
+  color-scheme: dark;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+body {
+  background: var(--bg);
+  background-image: radial-gradient(ellipse 80% 520px at 50% 180px, var(--bg-glow), transparent 70%);
+  background-repeat: no-repeat;
+  color: var(--fg);
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.8;
+}
+p, h1, h2, h3, ul, ol { margin: 0; }
+ul, ol { padding: 0; list-style: none; }
+button, input, textarea { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 6px; }
+
+.wrap {
+  max-width: 44rem;
+  margin-inline: auto;
+  padding-inline: 20px;
+  padding-block: 36px 56px;
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+
+/* 見出しとタブ */
+.head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px 24px; }
+.head-text { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.eyebrow { font-family: var(--font-latin); font-style: italic; font-size: 1rem; letter-spacing: .08em; color: var(--gold); line-height: 1.2; }
+h1 { font-family: var(--font-display); font-weight: 700; font-size: clamp(1.6rem, 5.4vw, 2.1rem); letter-spacing: .08em; line-height: 1.3; text-wrap: balance; }
+.lead { color: var(--fg-soft); font-size: .92rem; max-width: 30em; }
+.tabs { display: inline-flex; gap: 4px; border-bottom: 1px solid var(--line); }
+.tab { border: 0; background: none; padding: 6px 14px; font-weight: 500; color: var(--fg-soft); border-bottom: 2px solid transparent; margin-bottom: -1px; cursor: pointer; }
+.tab[aria-selected="true"] { color: var(--fg); border-bottom-color: var(--accent); }
+
+.view { display: flex; flex-direction: column; gap: 28px; }
+
+/* 引き方・テーマ・設定 */
+.controls { display: flex; flex-direction: column; gap: 10px; }
+.control-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.control-label { font-size: .8rem; color: var(--fg-soft); letter-spacing: .06em; min-width: 3.5em; }
+.seg, .chips { display: inline-flex; flex-wrap: wrap; gap: 4px; }
+.seg { border: 1px solid var(--line); border-radius: 18px; padding: 3px; background: var(--surface); }
+.seg input, .chips input { position: absolute; opacity: 0; pointer-events: none; }
+.seg label, .chips label { padding: 3px 14px; border-radius: 999px; font-size: .86rem; font-weight: 500; color: var(--fg-soft); cursor: pointer; white-space: nowrap; }
+.chips label { border: 1px solid var(--line); padding-block: 2px; }
+.seg input:checked + label, .chips input:checked + label { background: var(--accent); border-color: var(--accent); color: var(--accent-fg); }
+.seg input:focus-visible + label, .chips input:focus-visible + label { outline: 2px solid var(--accent); outline-offset: 3px; }
+.check { display: inline-flex; align-items: center; gap: 8px; font-size: .86rem; color: var(--fg-soft); cursor: pointer; }
+.check input { width: 16px; height: 16px; accent-color: var(--accent); margin: 0; flex: none; }
+.more > summary { cursor: pointer; font-size: .84rem; color: var(--fg-soft); width: fit-content; }
+.more-body { display: flex; flex-direction: column; gap: 10px; padding-top: 10px; }
+
+/* 卓 */
+.stage { display: grid; justify-items: center; gap: 22px; padding-block: 8px 4px; }
+.hint { font-size: .92rem; color: var(--fg-soft); text-align: center; min-height: 1.8em; }
+
+/* カードの裏面(山札・扇・引いたカード・図鑑で共通) */
+.back {
+  background-color: var(--card-back);
+  background-image:
+    repeating-linear-gradient(45deg, color-mix(in srgb, var(--card-back-line) 26%, transparent) 0 1px, transparent 1px 11px),
+    repeating-linear-gradient(-45deg, color-mix(in srgb, var(--card-back-line) 26%, transparent) 0 1px, transparent 1px 11px);
+  border-radius: 5.5% / 3.7%;
+  box-shadow: inset 0 0 0 6px var(--card-back), inset 0 0 0 7px var(--card-back-line), 0 8px 22px rgb(var(--shadow) / .28);
+  display: grid;
+  place-items: center;
+}
+.back svg { width: 38%; height: auto; display: block; }
+
+.deck {
+  position: relative;
+  width: clamp(140px, 42vw, 180px);
+  max-width: 100%;
+  aspect-ratio: var(--card-ratio);
+  border: 0; padding: 0; background: none; cursor: pointer;
+  margin-block: 6px 10px;
+}
+.deck .back { position: absolute; inset: 0; transform: var(--rest); transition: transform .3s ease; }
+.deck .back:nth-child(1) { --rest: translate(-6px, 7px) rotate(-4deg); }
+.deck .back:nth-child(2) { --rest: translate(5px, 5px) rotate(3deg); }
+.deck .back:nth-child(3) { --rest: translate(-2px, 2px) rotate(-1.5deg); }
+.deck .back:nth-child(4) { --rest: translate(0, 0) rotate(0deg); }
+.deck:hover .back:nth-child(4), .deck:focus-visible .back:nth-child(4) { transform: translate(0, -6px); }
+.deck.is-shuffling .back { animation: riffle-a .55s ease-in-out 2; }
+.deck.is-shuffling .back:nth-child(even) { animation-name: riffle-b; }
+.deck.is-shuffling .back:nth-child(2) { animation-delay: .06s; }
+.deck.is-shuffling .back:nth-child(3) { animation-delay: .12s; }
+.deck.is-shuffling .back:nth-child(4) { animation-delay: .18s; }
+@keyframes riffle-a { 0%, 100% { transform: var(--rest); } 35% { transform: translateX(-44%) rotate(-9deg); } 70% { transform: translateX(6%) rotate(2deg); } }
+@keyframes riffle-b { 0%, 100% { transform: var(--rest); } 35% { transform: translateX(44%) rotate(9deg); } 70% { transform: translateX(-6%) rotate(-2deg); } }
+
+/* 呼吸 */
+.breath { display: grid; justify-items: center; gap: 12px; padding-block: 10px 4px; }
+.breath-ring {
+  width: 160px; aspect-ratio: 1; border-radius: 50%;
+  border: 1.5px solid var(--accent);
+  background: radial-gradient(circle, color-mix(in srgb, var(--accent) 22%, transparent), transparent 72%);
+  display: grid; place-items: center;
+  transform: scale(.7);
+  transition: transform 4s ease-in-out;
+}
+.breath.is-in .breath-ring { transform: scale(1); }
+.breath-word { font-family: var(--font-display); font-size: 1.2rem; letter-spacing: .2em; padding-left: .2em; }
+.breath-count { font-family: var(--font-latin); font-size: 1rem; color: var(--fg-soft); letter-spacing: .1em; line-height: 1.2; }
+.breath-text { font-size: .9rem; color: var(--fg-soft); text-align: center; }
+
+/* 扇 */
+.fan { position: relative; width: 100%; max-width: 100%; }
+.fan-card {
+  position: absolute; aspect-ratio: var(--card-ratio);
+  border: 0; padding: 0; background: none; cursor: pointer;
+  transform: rotate(var(--rot));
+  transition: transform .25s ease;
+  animation: fan-in .45s ease-out both;
+  animation-delay: calc(var(--i) * 18ms);
+}
+.fan-card .back { position: absolute; inset: 0; box-shadow: inset 0 0 0 4px var(--card-back), inset 0 0 0 5px var(--card-back-line), 0 3px 10px rgb(var(--shadow) / .3); }
+.fan-card:hover, .fan-card:focus-visible { transform: translateY(-12px) rotate(var(--rot)); z-index: 2; }
+.fan-card.is-picked { transform: translateY(-20px) rotate(var(--rot)); z-index: 3; cursor: default; }
+.fan-card.is-picked .back { box-shadow: inset 0 0 0 4px var(--card-back), inset 0 0 0 5px var(--card-back-line), 0 0 0 2px var(--gold), 0 6px 16px rgb(var(--shadow) / .35); }
+@keyframes fan-in { from { opacity: 0; } to { opacity: 1; } }
+
+/* 引いたカード */
+.spread { display: flex; justify-content: center; align-items: flex-end; gap: clamp(8px, 3vw, 24px); max-width: 100%; }
+.spread[data-count="1"] { --card-w: clamp(170px, 50vw, 240px); }
+.spread[data-count="3"] { --card-w: clamp(84px, 27vw, 180px); }
+.slot { display: flex; flex-direction: column; align-items: center; gap: 8px; min-width: 0; }
+.slot-label { font-size: .78rem; color: var(--fg-soft); letter-spacing: .04em; text-align: center; line-height: 1.4; }
+.card {
+  width: var(--card-w);
+  max-width: 100%;
+  aspect-ratio: var(--card-ratio);
+  border: 0; padding: 0; background: none;
+  perspective: 900px;
+  cursor: pointer;
+  animation: deal .5s ease-out both;
+  animation-delay: calc(var(--i) * 130ms);
+}
+.card.is-flipped { cursor: zoom-in; }
+@keyframes deal { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+.card-inner { position: relative; display: block; width: 100%; height: 100%; transform-style: preserve-3d; transition: transform .8s cubic-bezier(.2, .7, .2, 1); }
+.card.is-flipped .card-inner { transform: rotateY(180deg); }
+.card-side { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; overflow: hidden; }
+.card-front { transform: rotateY(180deg); border-radius: 5.5% / 3.7%; box-shadow: 0 8px 22px rgb(var(--shadow) / .28); }
+.card.is-reversed .card-face, .zoom-card.is-reversed .card-face { transform: rotate(180deg); }
+.daily-note { font-size: .88rem; color: var(--fg-soft); text-align: center; }
+
+/* カードの表面。絵柄があれば絵柄、なければ仮の面。カードは紙なので配色はテーマによらず一定。 */
+.card-face { position: absolute; inset: 0; background: var(--card-face); color: var(--card-ink); container-type: inline-size; overflow: hidden; border-radius: inherit; }
+.face-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+.front-art {
+  position: absolute; inset: 4.5cqw;
+  display: grid; grid-template-rows: auto minmax(0, 1fr) auto; justify-items: center; gap: 3cqw;
+  border: 1px solid color-mix(in srgb, var(--card-ink) 45%, transparent);
+  border-radius: 2.5cqw;
+  padding: 4cqw 5cqw 3.5cqw;
+}
+.numeral { font-family: var(--font-latin); font-weight: 600; font-size: 12cqw; line-height: 1; letter-spacing: .08em; }
+.window {
+  width: 100%;
+  border-radius: 40cqw 40cqw 2.5cqw 2.5cqw / 34cqw 34cqw 2.5cqw 2.5cqw;
+  background: linear-gradient(180deg, hsl(var(--hue) 44% 84%), hsl(var(--hue) 38% 93%));
+  display: grid; place-items: center; overflow: hidden;
+}
+.kanji { writing-mode: vertical-rl; font-family: var(--font-display); font-weight: 700; font-size: var(--k, 14cqw); letter-spacing: .14em; line-height: 1; color: hsl(var(--hue) 38% 27%); padding-top: .14em; }
+.latin-name { font-family: var(--font-latin); font-style: italic; font-size: 8cqw; line-height: 1.1; white-space: nowrap; }
+
+/* 大きく見る */
+.zoom {
+  position: fixed; inset: 0; z-index: 20;
+  background: color-mix(in srgb, var(--bg) 93%, transparent);
+  display: grid; grid-template-rows: minmax(0, 1fr) auto; justify-items: center; align-items: center; gap: 14px;
+  padding: calc(16px + env(safe-area-inset-top, 0px)) 16px calc(16px + env(safe-area-inset-bottom, 0px));
+  cursor: zoom-out;
+}
+.zoom-card {
+  position: relative;
+  width: min(100%, 620px, calc((100vh - 120px) * 848 / 1264));
+  width: min(100%, 620px, calc((100dvh - 120px) * 848 / 1264));
+  aspect-ratio: var(--card-ratio);
+  border-radius: 5.5% / 3.7%;
+  overflow: hidden;
+  box-shadow: 0 12px 36px rgb(var(--shadow) / .4);
+}
+.zoom-caption { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px 16px; font-size: .9rem; color: var(--fg-soft); cursor: default; }
+
+/* 読み */
+.readings { display: flex; flex-direction: column; gap: 28px; }
+.reading { display: flex; flex-direction: column; gap: 12px; padding-top: 24px; border-top: 1px solid var(--line); animation: rise .6s ease-out both; }
+@keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.reading-pos { font-size: .8rem; letter-spacing: .08em; color: var(--gold); font-weight: 500; line-height: 1.4; }
+.reading-title { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 12px; font-family: var(--font-display); font-weight: 700; font-size: 1.45rem; letter-spacing: .06em; line-height: 1.4; }
+.r-num { font-family: var(--font-latin); font-weight: 600; font-size: 1.3rem; letter-spacing: .06em; color: var(--fg-soft); }
+.pill { font-family: var(--font-body); font-size: .78rem; font-weight: 500; letter-spacing: .06em; line-height: 1; padding: 5px 11px; border-radius: 999px; border: 1px solid var(--accent); color: var(--accent); align-self: center; white-space: nowrap; }
+.pill.is-reversed { background: var(--accent); color: var(--accent-fg); }
+.keywords { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: .86rem; color: var(--fg-soft); }
+.keywords li + li::before { content: "・"; margin-right: 14px; color: var(--line); }
+.message { font-family: var(--font-display); font-weight: 500; font-size: 1.16rem; line-height: 2; max-width: 32em; }
+.care { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 14px 18px 16px; display: flex; flex-direction: column; gap: 2px; }
+.care-label { font-size: .78rem; font-weight: 500; letter-spacing: .08em; color: var(--gold); }
+.care-text { font-size: 1rem; }
+.care-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; padding-top: 8px; }
+.done-btn { border: 1px solid var(--line); background: transparent; border-radius: 999px; padding: 3px 14px 3px 10px; font-size: .84rem; font-weight: 500; color: var(--fg-soft); cursor: pointer; display: inline-flex; align-items: center; gap: 7px; }
+.done-btn::before { content: ""; width: 12px; height: 12px; border-radius: 50%; border: 1.5px solid currentColor; flex: none; }
+.done-btn[aria-pressed="true"] { border-color: var(--gold); color: var(--gold); }
+.done-btn[aria-pressed="true"]::before { background: var(--gold); border-color: var(--gold); }
+.care-hint { font-size: .8rem; color: var(--fg-soft); }
+
+/* ひとこと */
+.note { display: flex; flex-direction: column; gap: 8px; padding-top: 20px; border-top: 1px solid var(--line); }
+.note label { font-size: .86rem; color: var(--fg-soft); }
+.note-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.note input { flex: 1 1 14em; min-width: 0; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); padding: 7px 16px; }
+.note input:focus-visible { outline-offset: 1px; }
+
+/* 操作 */
+.actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+.btn { border: 1px solid var(--accent); background: var(--accent); color: var(--accent-fg); border-radius: 999px; padding: 8px 24px; font-weight: 500; font-size: .95rem; cursor: pointer; }
+.btn.is-quiet { background: transparent; color: var(--accent); }
+.btn.is-small { padding: 5px 18px; font-size: .86rem; }
+.btn:hover { filter: brightness(1.08); }
+.toast { font-size: .86rem; color: var(--fg-soft); min-height: 1.6em; }
+.link-btn { border: 0; background: none; padding: 0; color: var(--fg-soft); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; font-size: .84rem; }
+
+/* 記録 */
+.log { border-top: 1px solid var(--line); padding-top: 18px; font-size: .9rem; }
+.log > summary { cursor: pointer; color: var(--fg-soft); font-weight: 500; }
+.log-body { display: flex; flex-direction: column; gap: 12px; padding-top: 12px; align-items: flex-start; }
+.log-list { display: flex; flex-direction: column; gap: 8px; width: 100%; }
+.log-list li { display: flex; flex-direction: column; gap: 0; }
+.log-line { display: flex; flex-wrap: wrap; gap: 2px 14px; align-items: baseline; }
+.log-date { color: var(--fg-soft); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.log-done { font-size: .72rem; color: var(--gold); border: 1px solid var(--gold); border-radius: 999px; padding: 0 8px; line-height: 1.6; white-space: nowrap; }
+.log-note { color: var(--fg-soft); font-size: .86rem; padding-left: 1em; text-indent: -1em; }
+.log-note::before { content: "「"; }
+.log-note::after { content: "」"; }
+.log-empty, .sync-note { color: var(--fg-soft); }
+.sync-note { font-size: .82rem; }
+.log-tools { display: flex; flex-wrap: wrap; gap: 6px 20px; }
+.carry { width: 100%; }
+.carry > summary { cursor: pointer; color: var(--fg-soft); font-size: .84rem; width: fit-content; }
+.carry-body { display: flex; flex-direction: column; gap: 10px; padding-top: 10px; align-items: flex-start; }
+.carry-text, .carry-body label { font-size: .84rem; color: var(--fg-soft); max-width: 36em; }
+.carry-body textarea { width: 100%; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); padding: 8px 12px; font-size: .8rem; line-height: 1.5; resize: vertical; }
+
+/* 図鑑 */
+.zukan-lead { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 16px; color: var(--fg-soft); font-size: .92rem; }
+.zukan-count { font-family: var(--font-latin); font-size: 1.1rem; letter-spacing: .06em; color: var(--gold); }
+.zukan-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 16px 10px; }
+.tile { border: 0; background: none; padding: 0; display: flex; flex-direction: column; gap: 6px; align-items: stretch; cursor: pointer; color: inherit; min-width: 0; }
+.mini { position: relative; display: block; width: 100%; aspect-ratio: var(--card-ratio); border-radius: 5.5% / 3.7%; overflow: hidden; box-shadow: 0 3px 10px rgb(var(--shadow) / .22); }
+.mini .back { position: absolute; inset: 0; border-radius: 0; box-shadow: inset 0 0 0 4px var(--card-back), inset 0 0 0 5px var(--card-back-line); }
+.tile.is-hidden .mini { opacity: .5; box-shadow: none; }
+.tile.is-current .mini { outline: 2px solid var(--accent); outline-offset: 2px; }
+.tile-cap { display: flex; flex-direction: column; align-items: center; line-height: 1.3; }
+.tile-num { font-family: var(--font-latin); font-size: .8rem; color: var(--fg-soft); }
+.tile-name { font-size: .78rem; }
+.tile-count { font-size: .72rem; color: var(--gold); font-variant-numeric: tabular-nums; }
+.zukan-detail { display: grid; grid-template-columns: minmax(150px, 220px) minmax(0, 1fr); gap: 20px 28px; padding-top: 24px; border-top: 1px solid var(--line); align-items: start; }
+.zukan-detail .mini { box-shadow: 0 8px 22px rgb(var(--shadow) / .28); }
+.zukan-detail button.mini { border: 0; padding: 0; background: none; cursor: zoom-in; }
+@media (max-width: 540px) {
+  .zukan-detail { grid-template-columns: 1fr; }
+  .zukan-detail .mini { max-width: 190px; margin-inline: auto; }
+}
+.zukan-text { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.zukan-meta { font-size: .86rem; color: var(--fg-soft); }
+.kw-row { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; font-size: .9rem; }
+.kw-row .pill { font-size: .72rem; padding: 4px 9px; }
+.zukan-text details { border-top: 1px solid var(--line); padding-top: 10px; }
+.zukan-text summary { cursor: pointer; font-size: .9rem; font-weight: 500; color: var(--fg-soft); }
+.msg-list { display: flex; flex-direction: column; gap: 10px; padding-top: 10px; font-size: .92rem; }
+.msg-list li { display: flex; gap: 10px; align-items: baseline; }
+.msg-theme { flex: none; font-size: .72rem; color: var(--gold); letter-spacing: .04em; min-width: 5.5em; }
+.care-list { display: flex; flex-direction: column; gap: 6px; padding-top: 10px; font-size: .92rem; }
+
+.foot { color: var(--fg-soft); font-size: .8rem; line-height: 1.8; display: flex; flex-direction: column; gap: 4px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .card, .reading, .fan-card, .deck.is-shuffling .back { animation: none; }
+  .card-inner, .deck .back, .fan-card { transition: none; }
+  .breath-ring { transition: opacity 4s ease-in-out; transform: none; opacity: .45; }
+  .breath.is-in .breath-ring { transform: none; opacity: 1; }
+}
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <mask id="moon-cut"><rect width="48" height="48" fill="#fff"/><circle cx="28.5" cy="20.5" r="9.6" fill="#000"/></mask>
+    <symbol id="emblem" viewBox="0 0 48 48">
+      <circle cx="24" cy="24" r="21.5" fill="var(--card-back)" stroke="var(--card-back-line)" stroke-width="1"/>
+      <circle cx="22" cy="24.5" r="11" fill="var(--card-back-line)" mask="url(#moon-cut)"/>
+      <path d="M31 13.5 32.1 16.9 35.5 18 32.1 19.1 31 22.5 29.9 19.1 26.5 18 29.9 16.9Z" fill="var(--card-back-line)"/>
+    </symbol>
+  </defs>
+</svg>
+
+<main class="wrap">
+  <header class="head">
+    <div class="head-text">
+      <p class="eyebrow">Major Arcana, 22 cards</p>
+      <h1>セルフケアタロット</h1>
+      <p class="lead">当てるためではなく、いまの自分をいたわるためのひとことを受け取るカードです。</p>
+    </div>
+    <nav class="tabs" role="tablist" aria-label="ページ">
+      <button type="button" class="tab" role="tab" id="tab-draw" aria-selected="true" aria-controls="view-draw">引く</button>
+      <button type="button" class="tab" role="tab" id="tab-zukan" aria-selected="false" aria-controls="view-zukan">図鑑</button>
+    </nav>
+  </header>
+
+  <section class="view" id="view-draw" role="tabpanel" aria-labelledby="tab-draw">
+    <div class="controls">
+      <div class="control-row">
+        <span class="control-label" id="label-mode">引き方</span>
+        <div class="seg" role="radiogroup" aria-labelledby="label-mode">
+          <input type="radio" name="mode" id="mode-d" value="d"><label for="mode-d">今日の1枚</label>
+          <input type="radio" name="mode" id="mode-1" value="1" checked><label for="mode-1">1枚引き</label>
+          <input type="radio" name="mode" id="mode-3" value="3"><label for="mode-3">3枚引き</label>
+        </div>
+      </div>
+      <div class="control-row" id="row-spread" hidden>
+        <span class="control-label" id="label-spread">並び</span>
+        <div class="chips" role="radiogroup" aria-labelledby="label-spread">
+          <input type="radio" name="spread" id="spread-std" value="std" checked><label for="spread-std">いつもの</label>
+          <input type="radio" name="spread" id="spread-am" value="am"><label for="spread-am">朝</label>
+          <input type="radio" name="spread" id="spread-pm" value="pm"><label for="spread-pm">夜</label>
+        </div>
+      </div>
+      <div class="control-row">
+        <span class="control-label" id="label-theme">テーマ</span>
+        <div class="chips" role="radiogroup" aria-labelledby="label-theme">
+          <input type="radio" name="theme" id="theme-any" value="any" checked><label for="theme-any">おまかせ</label>
+          <input type="radio" name="theme" id="theme-mind" value="mind"><label for="theme-mind">こころ</label>
+          <input type="radio" name="theme" id="theme-body" value="body"><label for="theme-body">からだ</label>
+          <input type="radio" name="theme" id="theme-people" value="people"><label for="theme-people">人とのあいだ</label>
+          <input type="radio" name="theme" id="theme-doing" value="doing"><label for="theme-doing">やること</label>
+        </div>
+      </div>
+      <details class="more" id="more">
+        <summary>こまかい設定</summary>
+        <div class="more-body">
+          <div class="control-row">
+            <span class="control-label" id="label-rev">逆位置</span>
+            <div class="chips" role="radiogroup" aria-labelledby="label-rev">
+              <input type="radio" name="rev" id="rev-half" value="half" checked><label for="rev-half">半々で出る</label>
+              <input type="radio" name="rev" id="rev-few" value="few"><label for="rev-few">少なめ</label>
+              <input type="radio" name="rev" id="rev-none" value="none"><label for="rev-none">出さない</label>
+            </div>
+          </div>
+          <div class="control-row">
+            <label class="check"><input type="checkbox" id="opt-breath" checked> 引く前に、3回の呼吸をはさむ</label>
+          </div>
+        </div>
+      </details>
+    </div>
+
+    <section class="stage" aria-label="カードの卓">
+      <button type="button" class="deck" id="deck" aria-label="山札に触れてはじめる">
+        <span class="back"></span>
+        <span class="back"></span>
+        <span class="back"></span>
+        <span class="back"><svg viewBox="0 0 48 48" aria-hidden="true"><use href="#emblem"/></svg></span>
+      </button>
+      <div class="breath" id="breath" hidden>
+        <div class="breath-ring" aria-hidden="true"><span class="breath-word" id="breath-word">吸って</span></div>
+        <p class="breath-count" id="breath-count" aria-live="polite">1 / 3</p>
+        <p class="breath-text">輪がふくらむあいだに鼻から吸って、しぼむあいだに口から長くはきます。</p>
+        <button type="button" class="link-btn" id="breath-skip">とばして進む</button>
+      </div>
+      <div class="fan" id="fan" aria-label="広げたカード" hidden></div>
+      <div class="spread" id="spread" hidden></div>
+      <p class="hint" id="hint">山札に触れると、はじまります。</p>
+      <p class="daily-note" id="daily-note" hidden>今日の1枚は、このカードです。あしたになると、新しい1枚を引けます。</p>
+    </section>
+
+    <section class="readings" id="readings" aria-live="polite" hidden></section>
+
+    <form class="note" id="note" hidden>
+      <label for="note-input">いまの気持ちを、ひとことだけ(書かなくても大丈夫です)</label>
+      <div class="note-row">
+        <input type="text" id="note-input" maxlength="80" autocomplete="off" placeholder="たとえば「少し軽くなった」">
+        <button type="submit" class="btn is-quiet" id="note-save">残す</button>
+      </div>
+      <p class="toast" id="note-toast" role="status"></p>
+    </form>
+
+    <div class="actions" id="actions" hidden>
+      <button type="button" class="btn" id="again">もう一度引く</button>
+      <button type="button" class="btn is-quiet" id="copy">結果をコピー</button>
+      <span class="toast" id="toast" role="status"></span>
+    </div>
+
+    <details class="log" id="log">
+      <summary>これまでに引いたカード</summary>
+      <div class="log-body">
+        <p class="sync-note" id="sync-note">記録とひとことは、この端末のこのブラウザに残ります。</p>
+        <p class="log-empty" id="log-empty">まだ記録はありません。</p>
+        <ol class="log-list" id="log-list"></ol>
+        <div class="log-tools">
+          <button type="button" class="link-btn" id="log-more" hidden>もっと前の記録を見る</button>
+          <button type="button" class="link-btn" id="log-clear" hidden>記録を消す</button>
+        </div>
+        <details class="carry" id="carry">
+          <summary>記録を持ち出す・書き戻す</summary>
+          <div class="carry-body">
+            <p class="carry-text">記録・ひとこと・図鑑の出会いを、ひとまとまりの文字にして持ち出せます。別の端末やブラウザでこのページを開き、下の欄に貼って「書き戻す」を押すと、そこにある記録と合わさります。</p>
+            <div class="actions">
+              <button type="button" class="btn is-quiet is-small" id="carry-copy">記録をコピー</button>
+              <span class="toast" id="carry-toast" role="status"></span>
+            </div>
+            <label for="carry-input">書き戻す(コピーした文字をここに貼ります)</label>
+            <textarea id="carry-input" rows="3" autocomplete="off" spellcheck="false"></textarea>
+            <button type="button" class="btn is-quiet is-small" id="carry-apply">書き戻す</button>
+          </div>
+        </details>
+      </div>
+    </details>
+  </section>
+
+  <section class="view" id="view-zukan" role="tabpanel" aria-labelledby="tab-zukan" hidden>
+    <p class="zukan-lead"><span>引いたカードから、顔が見えていきます。カードに触れると、意味とこれまでの出会いが見られます。</span><span class="zukan-count" id="zukan-count">0 / 22</span></p>
+    <label class="check"><input type="checkbox" id="opt-showall"> まだ出会っていないカードも、絵とメッセージを見る</label>
+    <div class="zukan-grid" id="zukan-grid"></div>
+    <article class="zukan-detail" id="zukan-detail" hidden></article>
+  </section>
+
+  <footer class="foot">
+    <p>カードは未来を決めるものではなく、自分の声に気づくためのきっかけです。つらさが続くときは、ひとりで抱えずに身近な人や専門の窓口を頼ってください。</p>
+    <p>番号はウェイト版の並び(VIII 力、XI 正義)です。</p>
+  </footer>
+</main>
+
+<div class="zoom" id="zoom" role="dialog" aria-modal="true" aria-label="カードを大きく見る" hidden>
+  <div class="zoom-card" id="zoom-card"></div>
+  <div class="zoom-caption">
+    <span id="zoom-name"></span>
+    <button type="button" class="btn is-quiet is-small" id="zoom-close">とじる</button>
+  </div>
+</div>
+
+<script id="deck-data" type="application/json">{"cards":[{"id":0,"name":"愚者","upright":{"keywords":["新しい一歩","身軽さ","自由な心"],"messages":[{"s":"まだ何も決まっていない、まっさらな気持ちがどこかにありませんか。その軽さは、いまの心が求めているものかもしれません。","t":"mind"},{"s":"抱えるものが多いと、肩や背中まで重くなりがちです。小さな包みひとつで歩くような身軽さを、体にも分けてあげませんか。","t":"body"},{"s":"予定を決めない時間は、さぼりではなく余白です。何もない午後を自分に贈っても大丈夫です。","t":"doing"},{"s":"人からどう見えるかを、少しのあいだ脇に置いてみませんか。笑われてもいい、くらいの気持ちが、心をほどいてくれることもあります。","t":"people"},{"s":"準備が整っていなくても、はじめの一歩だけ踏んでみてかまいません。続きは歩きながら考えても間に合います。","t":"doing"},{"s":"「わからないけど、やってみたい」。その声を、理由をつけずにそのまま認めてあげてください。","t":"mind"},{"s":"「先のことを心配する係」には、今日はひと休みしてもらいませんか。いまこの瞬間の風を感じるだけの日があっても大丈夫です。","t":"mind"},{"s":"口笛をふく、スキップをする、鼻歌をうたう。そんなむじゃきな楽しさは、大人になっても手放さなくていいものです。","t":"mind"},{"s":"これまでの経験や肩書きをいったん降ろすと、足どりが軽くなることがあります。初心者でいる自分を許してみませんか。","t":"mind"},{"s":"寄り道や遠回りのなかに、思いがけない喜びが隠れていることがあります。今日は効率を気にしなくてもいい日かも。","t":"doing"},{"s":"急がなくても、決めなくても、歩いているだけで景色は変わっていきます。気ままなペースで十分です。","t":"doing"},{"s":"つまずいても、また歩きだせる自分がいます。うまくいくかどうかを考える前に、そのしなやかさを信じてみてもいいのです。","t":"mind"},{"s":"目的を決めずに、外の空気を吸いに出てみるのはどうでしょう。あてのない散歩は、体にとってもいい気分転換になります。","t":"body"},{"s":"深く考える前に、両手を上げて大きくのびをしてみてください。体が先に軽くなると、心もあとからついてくることがあります。","t":"body"},{"s":"はだしで床を歩く、風に髪をまかせる。体で感じる小さな自由が、知らないうちにたまったこわばりをほどいてくれることがあります。","t":"body"},{"s":"眠くなったら横になる、のびたくなったらのびる。今日は体の気まぐれにそのまま付きあう、ゆるい一日にしてみても。","t":"body"},{"s":"「まだよく知らないのですが」と、素直に言える自分でいてかまいません。知らないことは、人に近づくきっかけにもなります。","t":"people"},{"s":"新しい人の輪に、ふらりと入ってみたい気持ちがあるなら、その軽さを信じてみても。身構えずに顔を出すだけで十分です。","t":"people"},{"s":"人と比べて自分の歩みが遅く見えても、歩いている道がちがうだけかもしれません。自分の足もとの景色を楽しんでいいのです。","t":"people"},{"s":"だれかの期待に合わせて立ち止まるより、「ちょっと行ってきます」と言える気軽さを、自分に許してみませんか。","t":"people"},{"s":"順番や手順にこだわらず、気になったものから手をつけてみても。決まった道筋がなくても、動いた分はたしかに形になっていきます。","t":"doing"}],"care":["かばんの中から、今日は使わないものをひとつ出す。","いつもと違う道を、一本だけ選んで歩いてみる。","空を見上げて、雲のかたちをひとつ探す。","行ったことのない場所の写真を、一枚ながめる。","靴をぬいで、足の指をゆっくり広げてみる。","やってみたいことを、できるかは考えずに三つ書く。"]},"reversed":{"keywords":["足ぶみ","勢いまかせ","足もとの確認"],"messages":[{"s":"踏みだしたいのに足がすくむ。そんな気持ちがあるなら、いまは足もとを確かめる時間なのかもしれません。","t":"mind"},{"s":"勢いだけで走ってきて、体が置いてきぼりになっていませんか。地面をふむ足の感覚を、少し思いだしてあげてください。","t":"body"},{"s":"どこか遠くへ行きたくなるのは、疲れているサインのこともあります。逃げたい気持ちを責めずに、まずはひと休みを。","t":"body"},{"s":"「大丈夫、なんとかなる」と周りに言いすぎていないでしょうか。心細いときは、心細いと話してもかまいません。","t":"people"},{"s":"思いつきで入れた予定が、いまの自分には多すぎることもあります。いくつか先にのばしても、困ることは案外少ないものです。","t":"doing"},{"s":"迷っている自分に「まだ決めなくていいよ」と声をかけてみませんか。迷いは、慎重さという大事な力でもあります。","t":"mind"},{"s":"人の勢いに乗せられて、自分の歩幅を見失っていないでしょうか。ついていかない、という選び方をしても大丈夫です。","t":"people"},{"s":"怖さは、崖のふちを教えてくれる大切な感覚です。怖がりな自分を、頼れる相棒だと思ってみるのはどうでしょう。","t":"mind"},{"s":"「いますぐ変わらなきゃ」という焦りを、いったん降ろしてみてもいいのかもしれません。変わらない日も、ちゃんと一日です。","t":"mind"},{"s":"大きな冒険でなくても、心は十分に動きます。今日は小さな「はじめて」をひとつ、くらいがちょうどいいのかも。","t":"doing"},{"s":"跳ぶ前にしゃがむ時間があるように、動けない時期にも意味があります。止まっている自分を、急かさなくていいのです。","t":"mind"},{"s":"うっかりが続くのは、注意力ではなく疲れのせいかもしれません。自分を疑うのは、よく休んでからでも遅くありません。","t":"body"},{"s":"新しいものに次々と手を出していると、体はずっと緊張の入り口に立ったままです。見慣れた部屋で、慣れたものに囲まれて過ごす夜があってもいいのです。","t":"body"},{"s":"じっとしていられず、動きつづけてしまう日もあります。信号待ちや湯のわくまでの時間を、何もしない数十秒として過ごしてみませんか。","t":"body"},{"s":"軽い気持ちで引きうけた約束が、あとから重くなることもあります。「考えなおしてもいいですか」と言いなおすことは、身勝手ではありません。","t":"people"},{"s":"「考えなしだね」と言われた一言が、胸に残って足を止めていませんか。それは相手が見た一場面にすぎず、全部ではありません。","t":"people"},{"s":"「早く決めて」と急かされても、自分の歩幅で考えていいのです。返事を待ってもらうことは、相手を軽んじることとは違います。","t":"people"},{"s":"思いつきで始めたことは、三日たってから続けるかどうかを決めてもかまいません。はじめの勢いが落ちたあとに残る気持ちのほうが、本当の答えに近いものです。","t":"doing"},{"s":"下調べをしないまま走りだすくせがあるなら、今日は準備にあてる日にしてみても。段取りを考える時間も、ちゃんと前進のうちです。","t":"doing"},{"s":"気分で動くのが楽しい一方で、順番が決まっているほうが楽な日もあります。今日はひとつだけ手順を決めて、あとは流れにまかせてみては。","t":"doing"}],"care":["床に足の裏をつけて、体の重さをじんわり感じる。","明日の持ちものを、ゆっくり確かめて並べておく。","行きたい場所までの道のりを、地図でゆっくりたどる。","玄関の靴を、つま先をそろえて並べなおす。","今日は「決めないこと」を、ひとつ決めておく。","立ち止まって、いまいる場所の音を三つ聞きわける。"]}},{"id":1,"name":"魔術師","upright":{"keywords":["はじまりの力","創意工夫","手もとの道具"],"messages":[{"s":"形にしたいことの種が、心のなかで芽を出しはじめているのかもしれません。その気持ちに、そっと目を向けてみませんか。","t":"mind"},{"s":"手を動かすと、頭のなかのもやもやが静まることがあります。今日は考えるより、手ざわりのある作業が合いそうです。","t":"body"},{"s":"集中できているときほど、休むのを忘れがちです。区切りのいいところで、机から少し離れても大丈夫です。","t":"body"},{"s":"思っていることを言葉にすると、相手との間に橋がかかることがあります。上手に話せなくても、伝えようとするだけで十分です。","t":"people"},{"s":"必要な道具は、もう手もとにそろっているのかもしれません。足りないものより、いまあるものを数えてみてください。","t":"doing"},{"s":"「わたしにはできることがある」と、小さくつぶやいてみませんか。大げさでなく、事実としてそう言っていいのです。","t":"mind"},{"s":"力をそそぐ先は、自分で選んでいいものです。今日の元気を何に使うか、先に決めておくのもひとつの方法です。","t":"doing"},{"s":"胸の高鳴りも緊張も、何かをはじめるときの自然な反応です。どちらも追いはらわずに、一緒に連れていってかまいません。","t":"mind"},{"s":"「特別な才能がないと」という思いこみを、手放してみてもいいのかも。ふだん使っている力で、できることはたくさんあります。","t":"mind"},{"s":"工夫することそのものに、楽しさがあります。結果を気にせず、ただ作ってみる時間を持ってみてはどうでしょう。","t":"mind"},{"s":"ひとつのことに気持ちを集めると、時間の流れがゆるやかに感じられることがあります。今日はひとつずつ、で間に合います。","t":"doing"},{"s":"これまで身につけてきたことは、ちゃんと自分の手のなかに残っています。その積み重ねを、今日はあてにしてみてもいいのです。","t":"mind"},{"s":"朝いちばんに、手のひらをこすり合わせてあたためてみてはどうでしょう。道具を持つ手がほどけると、体ぜんたいが動きだす準備をはじめます。","t":"body"},{"s":"気力がわいているときほど、体のサインは聞こえにくくなります。のどのかわきや目のしょぼしょぼに、ときどき気づいてあげてください。","t":"body"},{"s":"立ち上がって、体を軽くひねったり伸ばしたり。かたまった背中や首がほぐれると、集中も戻りやすくなることがあります。","t":"body"},{"s":"自分の手でできることを人に見せるのは、自慢ではありません。「こんなことができます」と伝えるのを、ためらわなくて大丈夫です。","t":"people"},{"s":"自分の得意なことで、だれかの手助けをしてみませんか。小さな腕前が人の役に立つと、心にも力がもどってくることがあります。","t":"people"},{"s":"持っている力が人とちがっても、比べなくていいのです。自分の道具で、自分のやり方で作れば十分です。","t":"people"},{"s":"一緒に何かを作るときは、役割をはっきり分けると楽になります。「ここはわたしが持ちます」と、先に声に出しておくのも一つの手です。","t":"people"},{"s":"大きな仕事も、最初の一手は小さなものです。今日は「取りかかる」ところまでを、ひとつの区切りにしてかまいません。","t":"doing"},{"s":"やり方を少し変えるだけで、同じ家事や作業がはかどることがあります。小さな工夫をひとつ、今日の段取りにまぜてみては。","t":"doing"}],"care":["机の上に、よく使う道具を四つだけ並べてみる。","好きなペンで、横向きの8の字をゆっくり描く。","手もとにある紙で、何か一つ形を折ってみる。","ためしてみたい工夫を一つ、声に出して言う。","花の絵や写真を一枚、目に入るところに置く。","片手を上に、片手を下にして、ゆっくり伸びる。"]},"reversed":{"keywords":["空回り","できるふり","力の散らばり"],"messages":[{"s":"やる気はあるのに形にならない。そのもどかしさは、力がないのではなく、向ける先が定まっていないだけかもしれません。","t":"doing"},{"s":"なんでもこなせる人ほど、手や目の疲れに気づくのがあとまわしになりがちです。指先や目もとを、少し休ませてあげませんか。","t":"body"},{"s":"何かを生みださなくても、今日という日には価値があります。何も作らない夜を、自分に許してあげてください。","t":"mind"},{"s":"うまく見せようとして、言葉を飾りすぎていないでしょうか。取りつくろわない一言のほうが、自分も楽になれることがあります。","t":"people"},{"s":"あれこれ同時に回そうとすると、どれも中途半端に感じてしまうものです。今日は道具をひとつだけ手に取って、残りは置いたままでもかまいません。","t":"doing"},{"s":"「自分なんて大したことない」と思う日は、疲れが自信をかくしているだけのことも。評価は元気な日にあずけておけば大丈夫です。","t":"mind"},{"s":"期待に応えようと、できるふりを重ねていませんか。「そこまでは難しいです」と伝えることも、誠実さのひとつです。","t":"people"},{"s":"思いどおりに進まないいらだちは、それだけ大切に思っている証でもあります。まずは「くやしいね」と認めてあげて。","t":"mind"},{"s":"器用さで人の分まで引きうけるくせを、少し手放してみませんか。できることと、やることは、分けて考えていいのです。","t":"people"},{"s":"上手にやることより、下手でも楽しいことを。だれにも見せないらくがきのような時間が、心をゆるめてくれることもあります。","t":"mind"},{"s":"頭のなかの計画ばかりがふくらんで、息切れしていないでしょうか。はじめるのは、もう少しあとでもかまいません。","t":"doing"},{"s":"力を出せない時期があっても、持っているものがなくなるわけではありません。いまは道具をしまって、休ませる番なのかもしれません。","t":"mind"},{"s":"思いついたことがすぐ消えてしまう日は、頭のなかが散らかっているだけかもしれません。追いかけずに、しばらく寝かせておいても大丈夫です。","t":"mind"},{"s":"同じ姿勢で手を動かしつづけると、肩や首にも力がたまります。道具を置いて、ぐるりと首を回す時間をはさんでみませんか。","t":"body"},{"s":"考えがまとまらないときは、頭より先に体が疲れているのかも。水を一杯飲んで立ち上がるだけでも、気分が変わることがあります。","t":"body"},{"s":"あれこれ手を出して体が空回りしているなら、動きを止める時間が必要なサインかもしれません。目を閉じて、呼吸をひとつ数えてみても。","t":"body"},{"s":"人の前で手際よくふるまう場面が続くと、知らないうちに気が張ります。気を使わない相手と、ただ黙って過ごす時間はありますか。","t":"people"},{"s":"まわりの手ぎわのよさが目に入って、気持ちがしぼんでいませんか。見えているのは仕上がりだけで、その人の試行錯誤までは見えていないものです。","t":"people"},{"s":"工夫を重ねるほど、かえって手順が複雑になっていることがあります。いちばん単純なやり方にもどしてみるのも、ひとつの手です。","t":"doing"},{"s":"頼まれた仕事を、頼まれた以上に仕上げようとしていませんか。「求められた分まで」で止める線引きも、上手な進め方のひとつです。","t":"doing"},{"s":"思うように手が動かない日は、手そのものがこわばっているだけのこともあります。指を一本ずつゆっくり開いて、力の抜けた手の重さを感じてみても。","t":"body"}],"care":["使っていないアプリやタブを、三つだけ閉じる。","手首から指先まで、反対の手でやさしくもみほぐす。","ペンを置いて、両手をひざの上でしばらく休ませる。","やることリストから、今日やらないものを一つ消す。","これまでに仕上げたことを、一つ思いだしてみる。","よく使う道具を一つ、ていねいにふいて片づける。"]}},{"id":2,"name":"女教皇","upright":{"keywords":["直感","静けさ","内なる声"],"messages":[{"s":"答えは外ではなく、静かな内側にあるのかもしれません。ざわざわした情報から少し離れて、心の声に耳をすませてみませんか。","t":"mind"},{"s":"なんとなく重い、なんとなく冷える。言葉にならない体の感覚は、頭より先に本当のことを知っていることがあります。","t":"body"},{"s":"静かに座っているだけの時間も、ちゃんとした休息です。何もせず、何も決めないひとときを持ってみてはどうでしょう。","t":"body"},{"s":"すべてを話さなくても、人とはつながっていられます。胸のうちにしまっておきたいことは、しまったままで大丈夫です。","t":"people"},{"s":"いまは動くより、様子を見るほうが合っているのかも。すぐに白黒をつけず、保留にしておくのも立派な選択です。","t":"doing"},{"s":"「本当はどう感じているの」と、自分にそっとたずねてみてください。すぐに返事がなくても、問いかけるだけで十分です。","t":"mind"},{"s":"心のなかには、だれも入れなくていい部屋があります。ひとりで考える時間を守ることは、わがままではありません。","t":"people"},{"s":"うまく説明できない気持ちは、無理に言葉にしなくてかまいません。ただ「ある」と知っておくだけで、心が落ち着くことがあります。","t":"mind"},{"s":"気のきいた返事をしようとする力みを、手放してみませんか。黙って聞いているだけでも、その場にいる意味は十分にあります。","t":"people"},{"s":"ひとりで静かな音楽にひたる、好きな詩を読みかえす。そんなひっそりした楽しみが、いまの心に合いそうです。","t":"mind"},{"s":"水面は、静かなときほど深くまで見とおせます。今日は予定をゆったりめにして、心が澄むのを待つペースでもいいのです。","t":"doing"},{"s":"ふと浮かんだ違和感や、理由のない「こっちかな」を、信じてみてもいいのかもしれません。その感覚は案外たしかです。","t":"mind"},{"s":"眠りの前のしんとした時間は、体が自分をととのえる大切なひとときです。明かりを落として、静けさに身をあずけてみてはどうでしょう。","t":"body"},{"s":"息を深く吸って、ゆっくり吐く。ただそれだけで、体の奥にある静けさに触れられるものです。","t":"body"},{"s":"月の満ち欠けのように、体にも満ちる日と引く日があります。元気がない日は、潮が引いているだけなのかもしれません。","t":"body"},{"s":"相談されても、すぐ答えを返さなくてかまいません。「少し考えさせて」と間をとることも、相手を大事にするひとつの形です。","t":"people"},{"s":"「この人といると落ち着く」「なんとなく疲れる」。そんな感覚は、人との距離を決めるときの確かな手がかりになります。","t":"people"},{"s":"やる順番に迷ったら、「なんとなくこれ」と手が伸びたものから始めてみても。そうして選んだ順番は、思っているより理にかなっているものです。","t":"doing"},{"s":"書きとめる、記録する、整理する。静かに向きあう作業が、いまの心のペースに合っているのかもしれません。","t":"doing"},{"s":"周りのざわめきから離れて、ひとりで集中できる時間を予定のなかに確保してみませんか。短くても、質はちがってきます。","t":"doing"}],"care":["本を一ページだけ、声に出さずにゆっくり読む。","今夜の月がどんなかたちか、空で確かめてみる。","画面をふせて、五分だけ音のない時間をつくる。","今日いちばん気になった感覚を、ノートに一行書く。","手を洗うとき、水の冷たさを静かに感じてみる。","カーテンごしのやわらかい光を、ぼんやりながめる。"]},"reversed":{"keywords":["聞こえない本音","考えすぎ","内にこもる"],"messages":[{"s":"まわりの声が大きくて、自分の本音が聞こえにくくなっていませんか。それは鈍っているのではなく、少し騒がしいだけです。","t":"mind"},{"s":"頭ばかりが働いて、目の奥や首すじがこわばっていないでしょうか。考えごとのつづきは、体がゆるんでからにしてもかまいません。","t":"body"},{"s":"眠る前まで情報を追いかけていると、心が休むひまがありません。今夜は少し早めに、画面を閉じてもいいかもしれません。","t":"body"},{"s":"ひとりで抱えているうちに、重さがわからなくなることがあります。信頼できる人に、ひとつだけ打ち明けてみるのはどうでしょう。","t":"people"},{"s":"調べても調べても決められないときは、材料ではなく休息が足りないのかも。決めるのは、ひと晩眠ったあとで大丈夫です。","t":"doing"},{"s":"「気のせい」と打ち消してきた感覚に、「気づいていたよ」と言ってあげませんか。それだけで、心がほっとすることもあります。","t":"mind"},{"s":"察することが得意な人ほど、他人の気持ちまで背負いがちです。それは自分のものか、相手のものか、そっと分けてみてください。","t":"people"},{"s":"平気な顔の奥に、しまいこんだ気持ちがあるのかもしれません。出てきたがっているものは、紙の上になら出しても安全です。","t":"mind"},{"s":"「ちゃんとわかってから」という慎重さを、少しゆるめてみても。わからないまま過ごせる日があっていいのです。","t":"doing"},{"s":"静かにしすぎて、心が閉じこもっていないでしょうか。玄関先で風にあたるくらいの、ささやかな外の時間はいかがでしょう。","t":"body"},{"s":"急いで答えを出そうとすると、内側の声は小さくなりがちです。ゆっくり歩くくらいの速さに、今日は合わせてみませんか。","t":"doing"},{"s":"直感がはたらかない日があっても、失われたわけではありません。静かになれば、また自然に聞こえてくるものです。","t":"mind"},{"s":"自分の感じ方を、だれかの意見で上書きしていませんか。「わたしはこう感じた」と、心のなかでだけ言いきってみても。","t":"mind"},{"s":"頭が働きすぎた日は、体のほうは置き去りで冷えていることがあります。足もとをあたためて、下半身にぬくもりをもどしてみませんか。","t":"body"},{"s":"心のなかが騒がしいと、体は眠くても眠れないことがあります。横になって、ふとんの重さを感じるだけでも、体は休みはじめます。","t":"body"},{"s":"言わなくても察してほしい、と思う気持ちがつのっていませんか。言葉にして頼むことは、相手を信頼しているからこそできることです。","t":"people"},{"s":"人の秘密や相談ごとを、たくさん預かりすぎていないでしょうか。「これ以上は持てない」と、そっと線を引いてもいいのです。","t":"people"},{"s":"わかってもらえないと感じて、心を閉じかけていませんか。全員に理解されなくても、ひとりの人に伝われば十分、という日があっていいのです。","t":"people"},{"s":"下調べや様子見が長びいて、手が止まったままになっていませんか。小さく試してみることが、いちばん確かな情報になります。","t":"doing"},{"s":"頭のなかだけで段取りを組んでいると、全体がぼやけてきます。紙に書きだして眺めると、順番が自然と見えてくるものです。","t":"doing"}],"care":["頭のなかの考えを、順番を気にせず紙に書きだす。","手のひらでまぶたをそっとおおい、目を休ませる。","めがねや鏡のくもりを、やわらかい布でぬぐう。","好きな歌を一曲、小さな声で口ずさむ。","言えずにいることを、一言だけ声に出してみる。","首のうしろに手をあてて、あたたかさを感じる。"]}},{"id":3,"name":"女帝","upright":{"keywords":["豊かさ","育むこと","五感のよろこび"],"messages":[{"s":"心がふっくらと満ちる感覚を、最近味わえていますか。いまは、満たされることを自分に許していいときなのかもしれません。","t":"mind"},{"s":"体は、心地よさをちゃんと知っています。やわらかいもの、あたたかいものに触れて、感覚をよろこばせてあげてください。","t":"body"},{"s":"ゆったり腰をおろして、ただくつろぐ。そんな時間はぜいたくではなく、自分を育てるための栄養です。","t":"body"},{"s":"人のぬくもりにふれると、心がやわらぐことがあります。今日はだれかのやさしさを、遠慮せずに受けとっても大丈夫です。","t":"people"},{"s":"やることを、義務ではなく「手をかけて育てるもの」と見てみませんか。ひとつをていねいに世話できたら、今日はそれで上出来です。","t":"doing"},{"s":"「寒くないかな、疲れていないかな」。幼い子を気づかうような言葉を、自分にもかけてみてはどうでしょう。","t":"mind"},{"s":"与える前に、まず自分の器を満たしてかまいません。満ちているからこそ、自然にあふれるものがあります。","t":"people"},{"s":"うれしい、おいしい、きれい。そんな小さな感動を、口に出してみませんか。言葉にすると、よろこびは少しふくらむものです。","t":"mind"},{"s":"「役に立っていないと価値がない」という思いは、そっと降ろしてみても。ただここにいるだけで、十分に豊かです。","t":"mind"},{"s":"花の色、風のにおい、木々のみどり。身のまわりの美しいものに目をとめる時間が、心をうるおしてくれることがあります。","t":"mind"},{"s":"植物は、急がせても早くは育ちません。自分のことも、季節にまかせるくらいのゆったりした目で見守ってみては。","t":"mind"},{"s":"自分のなかには、何かを育み、実らせる力がそなわっています。その豊かさを、そのまま受けとめてあげませんか。","t":"mind"},{"s":"日ざしのぬくもりや、湯船にゆっくりつかる時間。急がずに味わうひとときが、体を内側から満たしてくれます。","t":"body"},{"s":"おなかのあたりに手をあてて、あたたかさを感じてみてください。体の真ん中が落ち着くと、心もゆるみやすくなります。","t":"body"},{"s":"眠りは、体がいちばん自然に自分を育てる時間です。今夜はいつもより、ふとんのなかで長くごろごろしてもかまいません。","t":"body"},{"s":"だれかの話を、口をはさまずにゆっくり聞く。それだけで、相手の心をあたためる時間になることがあります。","t":"people"},{"s":"相手の変化を、急かさずにそばで待っていてあげる。何かをしてあげなくても、見ていてくれる人がいること自体が、養分になります。","t":"people"},{"s":"比べて落ちこむより、まわりの人のいいところを素直にほめてみませんか。豊かさは、分けあっても減らないものです。","t":"people"},{"s":"家事や作業のなかに、ひとつだけ「楽しみながらやるもの」を決めてみては。好きな音楽をかけるだけで、手ざわりは変わります。","t":"doing"},{"s":"予定表に、何も入れない「実りを味わう時間」を書きこんでみませんか。終わったことをふり返るのも、大切な仕事のうちです。","t":"doing"},{"s":"心地よい場所でないと、はかどらないこともあります。作業の前に、いすや明かりをととのえる手間を惜しまなくていいのです。","t":"doing"},{"s":"作業にも、手をかけるところと自然にまかせるところがあります。全部に力をそそがなくても、育つものはそれでも育ちます。","t":"doing"}],"care":["好きな肌ざわりの布やクッションに、身をあずける。","植物の葉にそっと触れて、手ざわりを感じる。","ハンドクリームを、香りを味わいながらぬる。","今日食べるものを、ひと口だけゆっくり味わう。","部屋のなかの「きれいだな」と思うものを一つ探す。","自分の肩を両手で包んで、「おつかれさま」と言う。"]},"reversed":{"keywords":["与えすぎ","後回しの自分","心の乾き"],"messages":[{"s":"なんだか満たされない。その感覚はわがままではなく、心が水をほしがっている合図なのかもしれません。","t":"mind"},{"s":"人の世話に追われて、自分の体のことを後回しにしていませんか。肌や髪にふれる時間を、少しだけ取りもどしてみても。","t":"body"},{"s":"休むことに、うしろめたさを感じなくて大丈夫です。畑にも、何も植えずに土を休ませる季節があります。","t":"body"},{"s":"世話をやくことでしか、つながれない気がしていませんか。何もしてあげない時間にも、関係は変わらず続いています。","t":"people"},{"s":"家のことも人のことも、今日はほどほどでかまいません。手をかけない部分があっても、暮らしはちゃんとまわります。","t":"doing"},{"s":"「わたしだって、いたわってほしい」。そう思うのは自然なことです。その声を、まず自分が聞いてあげてください。","t":"mind"},{"s":"頼まれる前に先まわりして動くくせを、少しお休みしてみませんか。求められてからで間に合うことも多いものです。","t":"people"},{"s":"さみしさやむなしさを、何かでうめようとしなくても大丈夫です。「いま、さみしいんだな」と気づくだけで、少しやわらぐことがあります。","t":"mind"},{"s":"尽くした分だけ返ってきてほしい。そんな期待に、心がくたびれることもあります。与える量を減らすことを、自分に許してあげて。","t":"people"},{"s":"きれいなものを見ても心が動かない日は、感性が休んでいるだけなのかもしれません。無理に楽しもうとせず、そのままでいていいのです。","t":"mind"},{"s":"花が咲かない時期にも、草木は静かに力をたくわえています。目に見える成果は、急がなくていいものです。","t":"doing"},{"s":"人を大切にできる力は、自分を大切にする力と同じ根から生えています。その向きを、少し内側に変えるだけで十分です。","t":"mind"},{"s":"自分の空腹やねむけに気づくのが、いつも最後になっていませんか。体の「ほしい」に、今日は一番に返事をしてあげてください。","t":"body"},{"s":"人のために動きまわったあとの体は、思っているより乾いています。あたたかい飲みものをゆっくり味わう時間を、今日のどこかに入れてみませんか。","t":"body"},{"s":"世話をする側の体は、いつも少し前かがみです。背中をまっすぐ伸ばして、胸に空気を入れる時間を、ひと息ぶんだけでも。","t":"body"},{"s":"大事に思うほど、相手のことまで決めたくなるものです。心配を伝えたあとは、相手に選ばせる余白を残しても大丈夫です。","t":"people"},{"s":"「いいよ」と答える前に、ひと呼吸おいてみませんか。断る自分を冷たいと思わなくても、やさしさはちゃんと残っています。","t":"people"},{"s":"人のための用事で、一日がうまっていませんか。自分のための用事を、ほかの予定より先に一つ入れてしまってもいいのです。","t":"doing"},{"s":"手をかけすぎると、かえって育ちにくいものもあります。やりすぎている作業をひとつ見つけて、そっと手を引いてみても。","t":"doing"},{"s":"新しいことを始める前に、いま抱えている用事を減らすほうが先かもしれません。手放す予定をひとつ、選んでみるのはどうでしょう。","t":"doing"}],"care":["ひざにブランケットをかけて、おなかを温める。","鏡の前で、髪をゆっくりとかしてみる。","植物に水をやるつもりで、自分にも水を一杯そそぐ。","してほしいことを一つ、紙に正直に書いてみる。","やわらかいタオルを顔にあてて、ひと息つく。","外に出て、土や草のにおいをゆっくりかいでみる。"]}},{"id":4,"name":"皇帝","upright":{"keywords":["安定","土台づくり","守る力"],"messages":[{"s":"気持ちが揺れるときほど、決まった段取りが支えになります。いまは、足場をととのえたい時期なのかもしれません。","t":"mind"},{"s":"背すじや肩に、責任の重さがのっていませんか。しっかり立ってきた体から、今日は少し早めに荷を降ろしても大丈夫です。","t":"body"},{"s":"休む時間を、予定として先に確保してみてはどうでしょう。決めておくことで、安心して手を止められます。","t":"doing"},{"s":"頼られる立場にいると、弱さを見せにくくなるものです。「今日は少し疲れている」と伝えても、信頼がゆらぐわけではありません。","t":"people"},{"s":"やることを順番に並べるだけで、頭のなかはずいぶん静かになります。全部ではなく、最初の一つが決まれば十分です。","t":"doing"},{"s":"「ここまでよく守ってきたね」と、自分をねぎらってみてください。続けてきたことそのものが、確かな土台です。","t":"mind"},{"s":"自分の時間や場所を守る線を引くのは、冷たいことではありません。「ここからは自分の領分」と決めていいのです。","t":"people"},{"s":"感情に流されまいと、ぐっとこらえる場面が多いのかもしれません。落ち着いたあとで、その気持ちをそっと振り返ってみても。","t":"mind"},{"s":"何もかも自分が決めなくても、物事は案外進んでいくものです。まかせられるところを一つ、人の手にわたしてみませんか。","t":"people"},{"s":"きちんと整った机や、決まった朝の習慣。そうした秩序のなかにある静かな満足を、味わってみるのもいいものです。","t":"doing"},{"s":"山のようにどっしりと、動かない日があってもかまいません。急な変化より、いつもどおりを大切にしていいのです。","t":"mind"},{"s":"自分の暮らしのかじ取りは、自分でできている。そう思える場面を一つ思いだすと、足もとが少し確かに感じられることがあります。","t":"mind"},{"s":"しっかり立つためには、休むための土台も必要です。背中をゆだねられる場所で、体の重さを全部おろしてみませんか。","t":"body"},{"s":"決まった時間に寝て、決まった時間に起きる。そんな単純なリズムが、体にとっていちばんの守りになることがあります。","t":"body"},{"s":"力をこめて踏んばってきた足や腰は、気づかないうちにこわばります。いすの上で足首をゆっくり回すだけでも、ほぐれることがあります。","t":"body"},{"s":"姿勢よく保ってきた背中は、ときどき丸めてあげると楽になります。背すじを正す時間のあとの、ゆるめる時間も、同じくらい大切にしてかまいません。","t":"body"},{"s":"人に指示を出す立場でも、「どう思う」と相談してみてかまいません。決める力と聞く力は、両方持っていていいのです。","t":"people"},{"s":"自分の意見をはっきり伝えることと、相手を否定することは別ものです。落ち着いた声で言えば、それだけで十分届きます。","t":"people"},{"s":"大きな目標は、小さな手順に分けると足場ができます。今週は「ここまで」と、区切りの線を先に引いてみるのはどうでしょう。","t":"doing"},{"s":"いつもの手順どおりに淡々と進める日は、それだけで十分な成果です。新しい工夫を加えなくても、積みあげは続いています。","t":"doing"}],"care":["明日の朝いちばんにすることを、一つ選んでおく。","いすに深く腰かけて、背もたれに背中をゆだねる。","机の上の一角だけ、ものをまっすぐにそろえる。","石や木など、かたくて動かないものに手を置く。","めがねやリモコンの置き場所を、一つだけ決める。","「今日の役目はここまで」と、区切りを口にする。"]},"reversed":{"keywords":["仕切りすぎ","こわばり","抱えこむ責任"],"messages":[{"s":"気づけば、いつも気を張っていませんか。ゆるめ方を忘れるほど、長く持ち場を守ってきたのかもしれません。","t":"mind"},{"s":"あごや肩、こぶしに力が入ったままになっていないでしょうか。よろいを着たままでは、体は休まりにくいものです。","t":"body"},{"s":"「休んだらくずれてしまう」という不安があるなら、それだけ支えてきたということです。一晩くらいは、席を離れても大丈夫です。","t":"body"},{"s":"正しさを通そうとするほど、人との間がかたくなることがあります。勝ち負けを決めずに終える会話も、ときにはいいものです。","t":"people"},{"s":"自分で決めたルールに、自分がしばられていませんか。今日だけは例外にする、という逃げ道をつくってもかまいません。","t":"doing"},{"s":"「しっかりしなきゃ」が口ぐせになっているなら、「今日はゆるくていいよ」と言いかえてみてはどうでしょう。","t":"mind"},{"s":"人のことまで仕切ろうとすると、自分の荷が増えていきがちです。口を出さずに見守る、という関わり方を選んでも大丈夫です。","t":"people"},{"s":"弱音や涙が出るのは、だめになったからではありません。こらえてきた気持ちに、出口を一つ作ってあげてください。","t":"mind"},{"s":"先のことまで管理しようとする手を、少し開いてみませんか。見とおせない部分があっても、今日は今日で過ごせます。","t":"doing"},{"s":"役に立つかどうかで選ばない時間が、足りていないのかも。意味のないことを、意味のないまま楽しむ時間を持ってみませんか。","t":"mind"},{"s":"計画どおりに進まない日は、計画のほうを小さくしてかまいません。決めなおすのは、投げだすこととは違います。","t":"doing"},{"s":"力をぬいても、これまで築いた土台はそこにあります。ゆるんだ自分のことも、頼りにしていいのです。","t":"mind"},{"s":"人をまとめる場面では、おなかに力が入りつづけています。ひとりになったらその力を抜いて、おなかがふくらんだりへこんだりするのを、ただ見ていてみませんか。","t":"body"},{"s":"「寝るのも役目のひとつ」と考えてみてはどうでしょう。まとめ役の体ほど、横になる時間を削ってしまいがちです。","t":"body"},{"s":"やわらかいものにくるまって、守られる側にまわる夜があってもいいのです。だれかを支える体も、ときには支えられたがっています。","t":"body"},{"s":"弱く見られたくなくて、厳しい顔を保っていませんか。ゆるんだ表情のほうが、人はかえって話しかけやすいものです。","t":"people"},{"s":"決めごとを全部ひとりで引き受けていると、まわりはいつまでも頼る側のままです。「そちらで決めてもらえますか」と、小さな采配をひとつ手わたしてみませんか。","t":"people"},{"s":"自分のやり方を人にも求めて、お互いに息苦しくなっていないでしょうか。「そのやり方でいいよ」と言えると、自分のほうも楽になります。","t":"people"},{"s":"細かいところまで管理しようとすると、手が足りなくなります。人に任せた部分は、途中をのぞかずに、できあがりだけを受けとる。そんな仕切り方も試してみても。","t":"doing"},{"s":"一日の予定を、びっしり決めすぎていませんか。はじめから空白を入れておくと、思いどおりにいかない日も、少し楽に過ごせます。","t":"doing"}],"care":["にぎったこぶしを、ゆっくり開いて手のひらを見る。","奥歯のかみしめに気づいたら、口を少しあける。","かんむりをはずすつもりで、頭を両手でそっとなでる。","ベルトや腕時計をはずして、体のしめつけをとく。","だれかにまかせたいことを、一つだけ書きだす。","いすではなく床やソファに、だらりと座ってみる。"]}},{"id":5,"name":"教皇","upright":{"keywords":["よりどころ","学びと教え","信頼できる人"],"messages":[{"s":"だれかに教わりたい、導いてほしい。そんな気持ちがあるなら、いまは心がよりどころを求めているのかもしれません。","t":"people"},{"s":"背すじをのばして静かに座ると、体がすっと落ち着くことがあります。昔ながらの所作には、体を休ませる知恵がつまっています。","t":"body"},{"s":"寝る前にすることを決めておくような、小さな決まりごと。そのくり返しが、心を休める合図になってくれます。","t":"body"},{"s":"ひとりで答えを出そうとしなくてもいいのです。経験のある人や、話を聞いてくれる人を頼ってみるのはどうでしょう。","t":"people"},{"s":"自己流で悩むより、先にある手本にならってみるのも一つの方法です。型があると、力をぬいて取りくめます。","t":"doing"},{"s":"昔だれかにかけてもらった、あたたかい一言を思いだしてみませんか。その言葉は、いまの自分にもまだ届きます。","t":"mind"},{"s":"みんなと同じ場にいながら、自分の考えを持っていてかまいません。輪のなかにいることと自分らしさは、両方あって自然です。","t":"people"},{"s":"気持ちが乱れるときは、子どものころから親しんだ歌が支えになることがあります。口ずさむだけで、ほっとできる場合もあります。","t":"mind"},{"s":"うまくできなかったことを、いつまでも裁かなくていいのです。「そういう日もある」と、自分にゆるしを与えてみませんか。","t":"mind"},{"s":"季節の行事や、なじみの場所に足を運ぶこと。変わらないものにふれる時間が、静かな喜びをくれることがあります。","t":"mind"},{"s":"学びは、一段ずつのぼる階段のようなものです。今日わかったことが一つあれば、それで十分な一日です。","t":"doing"},{"s":"大切にしてきた価値観は、迷ったときのかぎになります。自分が何を信じているかを、あらためて思いだしてみてください。","t":"mind"},{"s":"昔から伝わる体のととのえ方には、理由があります。首や腰を冷やさないような、ありきたりの休み方を信じてみても。","t":"body"},{"s":"体にも、毎日くり返すことで安心する「型」があります。寝る前に同じ順番で灯りを消していく、くらいの決まりから始めてみませんか。","t":"body"},{"s":"だれかに教えてもらった体のいたわり方を、今日はそのまま試してみるのもいいものです。自分で考えなくていい休み方も、ときには必要です。","t":"body"},{"s":"教える側にまわる場面では、答えを全部わたさなくても大丈夫です。相手が自分で気づくまで待つことも、教えることのひとつです。","t":"people"},{"s":"同じものを大切にしている人と話す時間は、心の支えになります。気のおけない仲間と、ゆっくり語りあう機会はとれそうですか。","t":"people"},{"s":"わからないことは、調べる前に詳しい人に聞いてしまうのも立派な進め方です。遠回りをしなくていいところは、しなくていいのです。","t":"doing"},{"s":"学んだことを、だれかに説明するつもりでまとめてみては。教えるつもりになると、頭のなかが自然に整理されていきます。","t":"doing"},{"s":"大事な用事ほど、昔からあるやり方のほうが安心なこともあります。新しい方法を試すのは、余裕のある日にまわしても。","t":"doing"}],"care":["大切にしたい言葉や一文を、手で書きうつす。","お茶を、いつもより手順をていねいにしていれる。","昔お世話になった人の顔を、ひとり思い浮かべる。","家のかぎを手にとり、重さと形をながめてみる。","手を合わせて、今日あったことに一つ感謝する。","だれかに教わりたいことを、一つメモしておく。"]},"reversed":{"keywords":["きゅうくつな型","思いこみ","自分のものさし"],"messages":[{"s":"「ふつうはこう」という声に、心がきゅうくつになっていませんか。その息苦しさは、自分の感覚が生きている証です。","t":"mind"},{"s":"きちんとしようと気を張ると、呼吸が浅くなりがちです。正座をくずすように、体にも楽な姿勢を許してあげませんか。","t":"body"},{"s":"休み方にまで、正解を求めなくていいのです。人にすすめられた方法より、自分が心地いいほうを選んでみてください。","t":"body"},{"s":"よかれと思っての助言が、重たく感じる日もあります。ありがたく聞いたうえで、採用しないと決めてもかまいません。","t":"people"},{"s":"いつものやり方に、どこか無理が出てきているのかもしれません。手順を一つ変えてみるくらいの、小さな実験はどうでしょう。","t":"doing"},{"s":"「こうあらねば」と浮かんだら、「だれが決めたのだろう」とやさしく問いかけてみませんか。答えは出ないままで大丈夫です。","t":"mind"},{"s":"集まりやつきあいに毎回応じなくても、縁はそう簡単には切れないものです。今回は見送る、と決めても失礼にはあたりません。","t":"people"},{"s":"期待に沿えないうしろめたさは、まじめさの裏返しです。その気持ちを抱えたままでも、自分の道を選んでいいのです。","t":"people"},{"s":"昔教わったことのなかに、もう合わなくなったものはありませんか。感謝して棚にもどす、という手放し方もあります。","t":"mind"},{"s":"人に説明できない好みや、流行と関係ない楽しみ。そういうものこそ、自分だけの大事な宝物かもしれません。","t":"mind"},{"s":"まわりの進み方と比べて、あせらなくても大丈夫です。みんなと同じ時間割で動かなくても、一日はちゃんと進んでいきます。","t":"people"},{"s":"だれかの正解より、自分の実感をものさしにしてみませんか。長くつきあってきた自分の感覚は、信じるに足るものです。","t":"mind"},{"s":"体にしみついた「こうすべき」が、肩や背中をかたくしていることがあります。ネクタイをゆるめるように、今日はえりもとの力から先に抜いてしまっても。","t":"body"},{"s":"きちんと守る日が続いたら、体にも「規則のない日」を。姿勢も歩き方も、今日はだれの手本にも合わせなくてかまいません。","t":"body"},{"s":"人前でちゃんとしていた分、家ではだらりとしていいのです。靴下をぬいで足を投げだして、体に自由を返してあげてください。","t":"body"},{"s":"先生や先輩の言葉を、全部そのまま受けとらなくても大丈夫です。敬う気持ちは、言われたとおりにしなくても、十分に伝わります。","t":"people"},{"s":"「正しい手順」にこだわって、かえって時間がかかっていませんか。省いても困らない工程があるなら、今日は飛ばしてもいいのです。","t":"doing"},{"s":"決まりだからと続けている習慣を、どれか一つを一週間休んでみるのはどうでしょう。困らなければ、それが答えです。","t":"doing"},{"s":"教わったとおりにやって続かないのは、根気がないからではありません。自分に合う形に変えることは、さぼりとは違います。","t":"doing"},{"s":"評価や形式のために積みあげているものはありませんか。だれのためでもない形だけの作業なら、後まわしにしても大丈夫です。","t":"doing"}],"care":["「ねばならない」を一つ書いて、線で消してみる。","えりもとやそで口をゆるめて、首をゆっくり回す。","いつもと反対の手で、ドアをあけてみる。","返事を急がない連絡を一つ、明日にまわす。","自分だけの小さな決まりを一つ、考えてみる。","あたたかい飲みものを、作法を気にせず好きに飲む。"]}},{"id":6,"name":"恋人","upright":{"keywords":["心が選ぶもの","調和","つながり"],"messages":[{"s":"「好き」と感じるものに、心がすなおにひらいているときなのかもしれません。その感覚は、信じてみても大丈夫です。","t":"mind"},{"s":"どちらにするか迷ったら、頭で考えた正しさより、胸のあたりがほっとするほうに目を向けてみませんか。","t":"mind"},{"s":"どちらが心地よいかは、頭より先に体が気づいていることがあります。肌ざわりや香りなど、ほっとする感覚をひとつ選んでみてもいいですね。","t":"body"},{"s":"気持ちが通いあう時間は、それだけで休息になります。いっしょにいて楽な人の顔を、思いうかべてみるのもよさそうです。","t":"people"},{"s":"いちばん長くつきあう相手は、自分自身です。大切な人に向けるようなまなざしを、今日は自分にも向けてみませんか。","t":"mind"},{"s":"やることを選ぶとき、「したほうがいい」のなかに「してみたい」をひとつまぜても、だれにも迷惑はかかりません。","t":"doing"},{"s":"「これが好き」と口にするだけで、心は少しあたたまります。小さな好きを、ひとつ言葉にしてみてもいいかもしれません。","t":"mind"},{"s":"心からの「はい」を大切にすると、「いいえ」も言いやすくなります。どちらも、自分を守るための大事な声です。","t":"people"},{"s":"うれしい、ときめく、という気持ちを、照れずにそのまま味わっていいときです。理由はなくてもかまいません。","t":"mind"},{"s":"ひとつを選ぶことは、ほかを手放すことでもあります。選ばなかった道には、そっとお礼を言うだけで十分です。","t":"doing"},{"s":"心がよろこぶことに時間をつかうのは、ぜいたくでも身勝手でもありません。今日のなかに、そのための時間を少しだけ置いてみてはいかがでしょう。","t":"doing"},{"s":"自分の気持ちにそって選んだことは、あとから振りかえっても納得しやすいものです。心が出した答えに、自分でうなずいてあげてもいいですね。","t":"mind"},{"s":"心と体が同じほうを向いていると、動きは軽くなります。今日の体が「したい」と言うことに、ひとつ耳をかたむけてみるのもよさそうです。","t":"body"},{"s":"好きな人といるときのように、体の力がふっとぬける瞬間がありませんか。その感覚を、ひとりの時間でも思いだせたら十分です。","t":"body"},{"s":"心がときめくと、体もあたたかくなります。手足のぬくもりに意識を向けると、気持ちがほどけていくことがあります。","t":"body"},{"s":"うれしい出来事のあとは、体に少し疲れが残ることもあります。たのしさのあとの休みも、セットで用意してみてもかまいません。","t":"body"},{"s":"心が通う相手には、全部をわかってもらわなくても大丈夫です。ちがうところがあるからこそ、いっしょにいる意味も生まれます。","t":"people"},{"s":"人と調和することと、人に合わせることはちがいます。自分の「好き」を持ったままで近づけるのが、心地よい距離なのだと思います。","t":"people"},{"s":"気の合う相手に、小さなお願いをしてみるのも悪くありません。たよられることを、よろこんでくれる人もいます。","t":"people"},{"s":"ひとりで決めかねている進め方は、だれかといっしょに考えてみる手もあります。ふたりでながめると、同じ問題もちがう顔を見せてくれます。","t":"doing"},{"s":"ふたつのことを同時に進めようとして、どちらも中途半端に感じていませんか。いまはひとつに心をきめて、もうひとつには「あとでね」と伝えてもいいのです。","t":"doing"}],"care":["家にある果物やおやつを、ひとつゆっくり味わう。","今日「好き」と感じたものを、三つ思いうかべる。","お気に入りのカップをえらんで、飲みものをいれる。","大切な人への感謝を、送らなくていいメモに書く。","窓ぎわで日の光をあびて、顔をあたためてみる。","自分の片手を、もう片方の手でそっと包んでみる。"]},"reversed":{"keywords":["迷い","合わせすぎ","心のずれ"],"messages":[{"s":"心と行動が少しずれていて、なんとなく落ちつかないのかもしれません。「本当はどうしたい」と自分にたずねるだけで十分です。","t":"mind"},{"s":"決められないのは、まだ決めどきではないというサインかも。今日は選ばずに、保留にしておいても大丈夫です。","t":"doing"},{"s":"だれかの気持ちを優先しすぎて、自分の気持ちが見えにくくなっていませんか。少し距離をとる時間は、冷たさではありません。","t":"people"},{"s":"気をつかう場面がつづくと、肩や胸のあたりがかたくなりがちです。ひとりになれる場所で、ふうっと息をつく時間があっていいのです。","t":"body"},{"s":"合わせることが続いたら、「今日はここまで」と線を引いてもかまいません。それは、関係を長く続けるための工夫でもあります。","t":"people"},{"s":"もやもやするのは、大切にしたいものがあるからこそ。その気持ちを、いいわるいで分けずに、そのままにしておきませんか。","t":"mind"},{"s":"あれこれ迷って手が止まるなら、いちばん気が楽なものから手をつけてみるのも、ひとつの方法です。","t":"doing"},{"s":"「どっちでもいい」が口ぐせになる日は、心が少し疲れているのかも。自分の希望を、小さな声で聞いてみてもいいですね。","t":"mind"},{"s":"みんなに好かれようとする気持ちを、今日は少しだけおろしてみませんか。全員と調和しなくても、自分は自分のままでいられます。","t":"people"},{"s":"好きだったはずのものに、心が動かない日もあります。ときめく気持ちも、ときにはひと休みしたくなるものです。","t":"mind"},{"s":"人との関係も自分の気持ちも、ゆれながら整っていくものです。相手の速さに合わせず、自分の歩幅で近づいたりはなれたりしてかまいません。","t":"people"},{"s":"迷うのは、どの選択にも誠実でいたいからです。ゆれている自分を、優柔不断だと責める必要はどこにもありません。","t":"mind"},{"s":"気のりしないことを続けていると、体のほうが先に「いやだ」と言いだすことがあります。だるさや眠気も、心からの手紙なのかもしれません。","t":"body"},{"s":"人に合わせて笑顔をつくった日は、顔の筋肉もくたびれています。ほおやあごをゆるめて、表情をおやすみさせてあげて。","t":"body"},{"s":"心が決まらないときは、体もそわそわして落ちつかないものです。決める前に手を洗って、水の温度だけを感じる時間をはさんでみるのはどうでしょう。","t":"body"},{"s":"気持ちがあちこちに散らばった日は、眠りも浅くなりがちです。寝る前の数分、好きなものにふれて、体に「もう決めなくていい」と伝えてあげて。","t":"body"},{"s":"仲のよさそうな人たちを見て、自分だけ浮いている気がする日もあります。合わせられない自分を、欠けていると思わなくていいのです。","t":"people"},{"s":"気がすすまない予定を、義理だけで入れていないでしょうか。ひとつ断ってできた空白を、自分のために使ってもかまいません。","t":"doing"},{"s":"人の好みに合わせて選んだ予定や持ちものが、まわりにふえていませんか。自分の心が動かないものから、そっと減らしていっても大丈夫です。","t":"doing"},{"s":"だれかの「いいね」を期待して始めたことは、続けるうちに重くなりがちです。だれにも見せないつもりでやると、手が軽くなることもあります。","t":"doing"}],"care":["明日着る服を、自分の好みだけでえらんでみる。","迷っていることを二つ書いて、決めずにノートを閉じる。","断りたかったことをひとつ、心のなかで断ってみる。","鏡のなかの自分に、やさしく目を合わせてみる。","好きな香りをひとつかいで、自分の好みを思いだす。","いまの気持ちに近い色を、部屋のなかでさがす。"]}},{"id":7,"name":"戦車","upright":{"keywords":["前に進む力","意志","手綱をとる"],"messages":[{"s":"「進みたい」という気持ちが、内側で静かに力をためているのかもしれません。その勢いを、自分の味方にしていいときです。","t":"mind"},{"s":"行き先がはっきりしていると、心は落ちつきます。今日むかいたい方向を、心のなかでたしかめてみませんか。","t":"doing"},{"s":"動きたい気持ちが強いときほど、体の声は小さく聞こえます。進む力のみなもとは、よく休めた体だと思いだしてみてもよさそうです。","t":"body"},{"s":"行きたい気持ちと休みたい気持ち、両方あって当たり前です。どちらかを消さなくても、手綱は自分の手のなかにあります。","t":"mind"},{"s":"たくさんの用事より、「これだけは」というひとつに力をそそぐ日にしてもいいですね。それで十分、前に進んでいます。","t":"doing"},{"s":"速く走ることだけが前進ではありません。自分に合った速さで進むことを、今日は選んでみてはいかがでしょう。","t":"doing"},{"s":"自分の道を進むとき、まわりの声をすべて聞かなくても大丈夫です。よろいのように、心を守る線をもっていていいのです。","t":"people"},{"s":"ここまで来られたのは、自分の足で歩いてきたからです。「おつかれさま」と、ひとこと伝えてみるのはどうでしょう。","t":"mind"},{"s":"長い道のりには、車輪を止める時間もふくまれています。休むことは、進むことの一部だと考えてみませんか。","t":"body"},{"s":"進むと決めたら、荷物は少ないほうが身軽です。いまの自分に合わなくなった目標は、おろしていってもかまいません。","t":"doing"},{"s":"小さなことでも「できた」と感じる瞬間は、心の燃料になります。今日のひとつを、ちゃんとよろこんであげてもいいと思います。","t":"mind"},{"s":"どこへ向かうか、どのくらいの速さで行くかを決めるのは自分です。その感覚を、信じてみてもいいころです。","t":"mind"},{"s":"前に進む力は、脚や腰といった体の土台から生まれます。立ちあがる前に、足の裏で床をしっかり感じてみるのもよさそうです。","t":"body"},{"s":"進むことに夢中なときほど、止まる練習は忘れられがちです。一日のどこかに、何もせず座っているだけの三分を、手綱をゆるめる時間として置いてみては。","t":"body"},{"s":"動きたい気持ちと、ずっしり重い体。どちらも本当なら、背のびをひとつして、体に動く準備をさせるところから始めてもいいのです。","t":"body"},{"s":"自分の進む方向を、まわりに説明しつくさなくてもかまいません。わかってもらえなくても、進んでいい道はあります。","t":"people"},{"s":"となりの人の進み具合が気になる日もあります。コースはそれぞれ別で、ならんで走る必要はないものです。","t":"people"},{"s":"進む自分を、だれかにひとこと伝えてみるのも悪くありません。「見ていてね」と言える相手がいると、足どりは少し軽くなります。","t":"people"},{"s":"意見のちがう人に、勝たなくても大丈夫です。相手を押しのけずに自分の道を進む、という勝ちかたもあるのだと思います。","t":"people"},{"s":"用事を書き出したら、「今日やる」と「今日はやらない」に分けてみるのはどうでしょう。はっきり線を引くほど、前に進む足どりは軽くなります。","t":"doing"}],"care":["今日いちばん進めたいことを、ひとつだけ紙に書く。","靴をそろえて、明日の出発をととのえておく。","背すじをのばして、部屋のなかを一周歩いてみる。","今日できたことに、小さくガッツポーズをしてみる。","今日歩いた道のりを、頭のなかでたどってみる。","かばんの中身を出して、いらないものを減らす。"]},"reversed":{"keywords":["走りすぎ","方向の迷い","ひと休み"],"messages":[{"s":"気持ちばかりが先を急いで、足もとがおいついていないのかもしれません。いったん止まることは、負けではないのです。","t":"mind"},{"s":"ずっと力を入れていると、そのこと自体に気づきにくくなります。肩や背中、足の力を、ひとつずつほどいてみませんか。","t":"body"},{"s":"アクセルを踏みつづけてきたのなら、今日はブレーキをかける日にしてもいいですね。休んでいるあいだに、体は力をたくわえなおしています。","t":"body"},{"s":"どこへ向かっているのか、わからなくなる日もあります。そんなときは進むより先に、いまいる場所をゆっくりたしかめる時間があってかまいません。","t":"doing"},{"s":"予定をつめこみすぎていないでしょうか。ひとつ減らしても、だれも困らないことが、意外とあるものです。","t":"doing"},{"s":"いらいらが顔を出すのは、止まらずに走りつづけてきたからかもしれません。その熱を、少しのあいだ冷ます時間があっていいのです。","t":"mind"},{"s":"ひとりで手綱をにぎりしめなくても大丈夫です。少しのあいだ、だれかに持ってもらうことを自分に許してみませんか。","t":"people"},{"s":"思いどおりに動かせないものは、いったん手からはなしてみてもいいかもしれません。握る力をゆるめると、息もしやすくなります。","t":"doing"},{"s":"たのまれごとに全部こたえて、走りつづけていませんか。「いまは手いっぱいです」と言える余白を、もっていていいのです。","t":"people"},{"s":"空回りしているように感じても、力が足りないわけではありません。「ずいぶん走ってきたね」と声をかけてみるのもよさそうです。","t":"mind"},{"s":"目的のない時間を、むだだと感じなくて大丈夫です。どこにも向かわない散歩のようなひとときを、今日は楽しんでみてはいかがでしょう。","t":"mind"},{"s":"止まると決められるのも、力のひとつです。休むことを選べる自分は、じゅうぶんにたのもしい存在です。","t":"mind"},{"s":"ずっと動いてきた体は、止まってはじめて疲れに気づくものです。横になった瞬間のどっと重い感覚を、どうかそのまま受けとめてあげて。","t":"body"},{"s":"眠りが浅かったり、目がさえてしまうのは、体のエンジンがまだ回っているサインかも。夜は明かりを落として、速度をゆるめる時間にしてみませんか。","t":"body"},{"s":"気ばかりが前のめりになると、呼吸は浅く速くなります。息をゆっくり吐ききるだけで、体のハンドルは少しずつもどってきます。","t":"body"},{"s":"自分のペースで引っぱりすぎて、まわりとの歩調がずれていたのかもしれません。一度止まって、相手の歩幅を見てみる日があってもいいのです。","t":"people"},{"s":"人にきつい言い方をしてしまうのは、余裕をなくしているあかしかも。自分を責めるより、まず休む側にまわってみてはいかがでしょう。","t":"people"},{"s":"だれかの期待にこたえようと、急いで走っていたのかもしれません。だれのための道なのかをたしかめてから、進む理由を自分で選びなおすこともできます。","t":"people"},{"s":"いくつもの方向へ、同時に走ろうとしていませんか。今日の予定のなかで別々の向きを向いているものがあれば、どちらかを明日にずらしても大丈夫です。","t":"doing"},{"s":"急いで決めたやり方が、いまの自分に合わなくなっているのかも。計画を書きなおすのは後退ではなく、進路の調整です。","t":"doing"}],"care":["ふくらはぎを、下から上へ両手でなであげる。","今日の予定から、ひとつだけ線を引いて消す。","両足を投げだして座り、足の力をすっかりぬく。","いすに深くすわり、五分間なにもしないでいる。","いつもの半分の速さで、家のなかを歩いてみる。","作業のとちゅうでも手を止めて、机からはなれる。"]}},{"id":8,"name":"力","upright":{"keywords":["しなやかな強さ","やさしさ","静かな勇気"],"messages":[{"s":"強さとは、押しとおすことだけでなく、やさしく向きあえることでもあります。その力は、もう内側にそなわっています。","t":"mind"},{"s":"怒りや不安がわいてきたら、追いはらうより、そっとなでるように見つめてみませんか。感情は、敵ではないのです。","t":"mind"},{"s":"体のこわばりに気づいたら、手をあててあたためてみるのもよさそうです。力を入れるより、やわらげるほうが届くこともあります。","t":"body"},{"s":"すぐに結果が出なくても、ゆっくり続けていること自体が力です。あせらずにいる自分を、みとめてあげても大丈夫です。","t":"doing"},{"s":"だれかにやさしくできるのは、心に余裕があるときです。まず自分にやさしくすることを、順番のはじめに置いてみませんか。","t":"mind"},{"s":"うまくいかない自分にも、おだやかな声で話しかけてみてもいいですね。「こわかったね」のひとことで、ほっとする日もあります。","t":"mind"},{"s":"気の重い用事には、力ずくで向かわなくてもかまいません。少しずつ慣れていくやり方が、いまは合っているのかもしれません。","t":"doing"},{"s":"おだやかでいることと、がまんすることは別のものです。いやなことは、静かな声で断ってもいいのです。","t":"people"},{"s":"気を張りつめた日がつづいたなら、安心できる場所でまるくなって休んでもかまいません。ライオンにも、ひるねの時間があります。","t":"body"},{"s":"弱さを見せてはいけない、という思いを少しおろしてみるのはどうでしょう。弱いところもふくめて抱えられることが、しなやかな強さです。","t":"mind"},{"s":"あたたかい日ざしや、いい香りのするもの。やさしい感覚をよろこぶ時間は、内側の力を静かに満たしてくれます。","t":"body"},{"s":"こわいと感じながらも向きあおうとしている、その気持ちがもう勇気です。自分のなかのしなやかさに、安心してもたれかかってみませんか。","t":"mind"},{"s":"体は、限界になる前に小さな合図を出しています。目の疲れやおなかの重さに早めに気づくことも、やさしい強さの使いかたです。","t":"body"},{"s":"疲れた体を、気合いで動かそうとしなくて大丈夫です。手なずけるように、ゆっくり時間をかけてなじませるほうが、体はよく応えてくれます。","t":"body"},{"s":"人を変えようと力をつかわなくても大丈夫です。そばにいて安心できる存在でいることのほうが、ずっと深く届くことがあります。","t":"people"},{"s":"人のいらだちに、同じ強さでぶつからなくても大丈夫です。少し距離をとって見守ることも、しなやかな対応のひとつです。","t":"people"},{"s":"人の目が気になるときほど、背すじがかたくなります。見られている自分より、見ている自分の側にもどってみるのもひとつです。","t":"people"},{"s":"まわりとくらべて自分を小さく感じる日もあります。けれど、静かに続けている人の強さは、外からは見えにくいだけなのだと思います。","t":"people"},{"s":"手に負えない量だと感じたら、それは量のほうが問題で、自分の力が足りないわけではありません。分けて、へらして、相談して、どれを選んでもいいのです。","t":"doing"},{"s":"いらいらしながら片づけた用事は、あとで体にどっと残ります。気持ちがざわついているときは、作業を少しあとにずらしてもかまいません。","t":"doing"},{"s":"ていねいに扱えば、気むずかしい作業もだんだん手になじんできます。あせって押さえつけるより、なだめるように進めるのも悪くありません。","t":"doing"}],"care":["胸に手をあてて「だいじょうぶ」とつぶやいてみる。","大きなあくびを、がまんせずにひとつしてみる。","花や植物を、近くでゆっくりながめてみる。","動物の写真や動画を、五分だけ見てなごむ。","自分の肩を、反対の手でやさしくさすってみる。","今日こらえた気持ちを、ノートに一行だけ書く。"]},"reversed":{"keywords":["自信のゆらぎ","おさえこみ","力の消耗"],"messages":[{"s":"いつもの自信が、今日は遠くに感じられるのかもしれません。勇気は、大きな声ではなく、小さな声で話す日もあるものです。","t":"mind"},{"s":"気持ちをおさえこむ日がつづくと、内側で小さなうなり声があがります。その声を、しかるより先に聞いてあげてもいいのです。","t":"mind"},{"s":"がまんが重なると、歯をくいしばったり、おなかに力が入ったりしがちです。気づいたところから、そっとゆるめてみませんか。","t":"body"},{"s":"強くあろうとすることを、今日はお休みにしても大丈夫です。弱いままで過ごす一日にも、ちゃんと居場所があります。","t":"mind"},{"s":"弱気な自分を、しかりつけていないでしょうか。おびえている動物にするように、低くやさしい声をかけてあげて。","t":"mind"},{"s":"平気なふりをつづけるのは、思うより力をつかいます。「ちょっとしんどい」と言える相手に、少しだけ寄りかかってみるのはどうでしょう。","t":"people"},{"s":"気力がわかない日は、ハードルを地面すれすれまで下げてもかまいません。ひとつできたら、それで満点です。","t":"doing"},{"s":"人のいらだちや不安まで、自分がなだめようとしていませんか。それは相手のものとして、そっと返しておくこともできます。","t":"people"},{"s":"「ちゃんとしなきゃ」という思いが、自分をしばっているのかも。今日一日だけ、その言葉をしまっておくのもひとつの手です。","t":"mind"},{"s":"心がかわいているときは、ふんばるより、うるおすほうが先です。好きなものにふれる時間を、自分に用意してあげてもいいですね。","t":"mind"},{"s":"感情にふりまわされた日は、立てなおしを急がなくてかまいません。波がおさまるまで、静かに待つ時間があっていいと思います。","t":"mind"},{"s":"いまは弱っているように感じても、やさしさまで消えたわけではありません。その芯は、休んでいるあいだも残っています。","t":"mind"},{"s":"気力でおぎなってきた分、体はもう満タンではないのかもしれません。横になるだけの時間を、今日は遠慮なくとってみてもいいのです。","t":"body"},{"s":"体が思うように動かない日は、動かない体を責めなくて大丈夫です。できる動きの小ささを、そのまま今日の体の大きさとして受けとってあげてください。","t":"body"},{"s":"眠っても疲れがとれない感覚は、ずっと気を張っていたしるしかも。目をとじて、まぶたの奥の力をゆるめる時間があっていいと思います。","t":"body"},{"s":"あたたかいお風呂や毛布が恋しくなるのは、体が安心をもとめているからかも。その声に、今日は素直に応えてみませんか。","t":"body"},{"s":"人の強さがまぶしく見える日は、自分のなかの力が休んでいるだけなのかもしれません。くらべる手を止めて、休ませてあげてかまいません。","t":"people"},{"s":"人のひとことに、いつもより深く傷つきやすいときなのかもしれません。それは心がやわらかくなっているからで、弱さの証ではありません。","t":"people"},{"s":"やさしくできない自分を、冷たい人だと決めつけなくて大丈夫です。やさしさが出てこないのは、いま自分のほうが先に必要としているからです。","t":"people"},{"s":"一日に使える力には、限りがあります。今日はつかう先をふたつまでに決めて、ほかは「ながめるだけ」にしておくのも手です。","t":"doing"},{"s":"いつものやり方で力が出ないなら、やり方のほうを変えていい合図かも。立ったまま、音楽をかけながら、座る場所を変えて、くらいの小さな工夫で足ります。","t":"doing"},{"s":"いやだと思いながら引き受けた作業は、進み方もどこか重たくなります。「気がすすまない」と口に出してから取りかかるだけで、同じ量でも少し軽く運べます。","t":"doing"},{"s":"長い作業をひといきにやろうとすると、途中で力が切れてしまいます。小さく区切って、あいだに手を止める時間をはさんでみませんか。","t":"doing"}],"care":["ぬいぐるみやクッションを、ぎゅっと抱きしめる。","あごの力をぬいて、口を軽くひらいてみる。","「今日はよわくていい」と声に出して言ってみる。","あたたかい飲みものを、両手で包んでゆっくり飲む。","いま感じている気持ちに、名前をひとつつける。","自分の頭を、子どもをなでるようになでてみる。"]}},{"id":9,"name":"隠者","upright":{"keywords":["内省","ひとりの時間","内なる灯り"],"messages":[{"s":"にぎやかな場所より、静けさを心がもとめているのかもしれません。ひとりになりたい気持ちは、わがままではないのです。","t":"mind"},{"s":"答えを外にさがすより、自分の内側にたずねてみるときなのかも。小さな灯りでも、足もとは十分に見えます。","t":"mind"},{"s":"音や光の多い場所にいると、体は知らないうちに疲れます。明かりを少し落として、目と耳を休ませてみませんか。","t":"body"},{"s":"さそいを断って、ひとりで過ごす夜があってもかまいません。距離をとることで、人へのやさしさが戻ってくることもあります。","t":"people"},{"s":"いそいで片づけるより、じっくり考えたいことがあるのではないでしょうか。今日はひとつのことに、ゆっくり時間をかけても大丈夫です。","t":"doing"},{"s":"ひとりでいるとき、自分にどんな言葉をかけているでしょう。静かな部屋で聞く自分の声は、やさしいものであっていいのです。","t":"mind"},{"s":"情報や人の声から、少しはなれる時間をもってもいいのです。扉をしめるのは、自分の内側を守るためのやさしい選択です。","t":"people"},{"s":"静かにしていると、見ないようにしていた気持ちが浮かんでくることがあります。押しもどさず、そっと照らすようにながめていれば足ります。","t":"mind"},{"s":"歩く速さも道も、人それぞれです。だれかとくらべる気持ちを、今日は山のふもとに置いてきてみませんか。","t":"people"},{"s":"ひとりで本を読む、考えごとをする、ただぼんやりする。だれにも見せない時間のなかに、静かな楽しみがあります。","t":"mind"},{"s":"一歩ずつ、足もとをたしかめながら進むくらいが、ちょうどいいのかもしれません。ゆっくりであることを、はずかしく思う必要はありません。","t":"doing"},{"s":"これまでの経験が、自分のなかの知恵になっています。迷ったときは、その灯りをたよりにしてみてもいいのだと思います。","t":"mind"},{"s":"静かな場所に身を置くと、体の力がゆっくりぬけていくことがあります。音のない時間を、体への手あてとして用意してみてもいいのです。","t":"body"},{"s":"目をとじて、呼吸の音だけを聞く数分間。外の情報をさえぎると、体がどのくらい疲れているかに、ようやく気づけることがあります。","t":"body"},{"s":"夜ふかしのひとり時間が長くなっていませんか。灯りを落として早めに横になることも、自分の内側と向きあうひとつの形です。","t":"body"},{"s":"考えごとに長くしずんでいると、手足が冷えたり、首がこわばったりしがちです。ひざかけを一枚足して、体にも小さな灯りをともしてあげて。","t":"body"},{"s":"静かに考えてたどりついたことを、人に広めなくてもかまいません。求められたときだけ、小さな灯りを分けるように手わたす。そんな距離の取り方もあります。","t":"people"},{"s":"人の輪から少しはなれて見ていると、その場では見えなかったものに気づけます。はしっこにいる自分を、さみしいと決めつけなくて大丈夫です。","t":"people"},{"s":"人に見せる前の、ひとりきりの下書きの時間を、進め方のなかに入れてみませんか。その一段階があるだけで、仕事はぐっと楽になります。","t":"doing"},{"s":"答えが出ない仕事は、机をはなれて静かに歩く時間に、ふと整理されることがあります。考える時間も、仕事のうちです。","t":"doing"},{"s":"たくさんの「やるべき」のなかで、ほんとうに自分が選んだものはどれでしょう。人から手わたされた用事は、いったんわきに置いてもかまいません。","t":"doing"}],"care":["部屋の明かりを落として、小さな灯りだけで過ごす。","スマートフォンを別の部屋において、五分すわる。","ノートをひらき、いまの気持ちを三行だけ書く。","目をとじて、聞こえてくる音をひとつずつ数える。","好きな本を一ページだけ、ゆっくり読んでみる。","窓の外の遠い明かりを、しばらくながめてみる。"]},"reversed":{"keywords":["こもりすぎ","堂々めぐり","さみしさ"],"messages":[{"s":"ひとりで考えつづけて、同じところをぐるぐる回っているのかもしれません。考えるのをやめることも、立派な休息です。","t":"mind"},{"s":"だれにも会いたくない日がつづいているなら、それだけ疲れていたしるしかも。扉は、少しだけ開けておくくらいで十分です。","t":"people"},{"s":"こもりがちな日は、体も同じ姿勢でかたまりやすくなります。窓をあけて、外の空気を部屋に入れてみませんか。","t":"body"},{"s":"頼ることは、負担をかけることとはかぎりません。「おはよう」とひとこと送るだけでも、つながりの灯りはともります。","t":"people"},{"s":"さみしさを感じるのは、弱いからではなく、人のぬくもりを大切にしているからです。その気持ちを、かくさなくていいのです。","t":"mind"},{"s":"完ぺきな答えが出るまで動けない、と感じていませんか。とちゅうの考えのまま、小さくためしてみるという進め方もあります。","t":"doing"},{"s":"自分をふりかえるうちに、反省ばかりになっていないでしょうか。「よくやっていたところ」を、ひとつ見つけてあげてもいいですね。","t":"mind"},{"s":"人の意見や情報を集めすぎて、頭がいっぱいになる日もあります。今日の調べものはここまで、と区切ってしまっても大丈夫です。","t":"doing"},{"s":"答えは自分だけで見つけるもの、という思いをゆるめてみるのはどうでしょう。人の言葉が、思わぬ明かりになることもあります。","t":"people"},{"s":"静けさが重たく感じる日は、好きな音楽やラジオの声をそばに置いてみるのもよさそうです。人の気配に、心がほぐれることがあります。","t":"mind"},{"s":"外に出るのも、人と話すのも、自分のタイミングでかまわないのです。今日は玄関まで、くらいの小さな一歩をえらんでみてもいいかもしれません。","t":"doing"},{"s":"こもっていた時間も、むだではありません。そのあいだに考えたことが、いまの自分の足もとを照らしています。","t":"mind"},{"s":"こもっていると、水を飲むことさえ忘れがちです。のどのかわきに気づいたら、それだけで体の声がまだ届いているしるしです。","t":"body"},{"s":"考えごとで頭ばかり使っていると、体のほうがおきざりになります。顔を洗う、髪をとかす、そんな短い動作で、体のほうにも順番を回してあげて。","t":"body"},{"s":"昼夜が逆になりがちな日がつづいているのかも。朝の光を少しでも浴びると、体のリズムが静かにもどっていくことがあります。","t":"body"},{"s":"ひとりで食べる食事が、ついおろそかになっていませんか。あたたかいものをゆっくり口にする時間も、体にとっては大事な対話です。","t":"body"},{"s":"「どうせわかってもらえない」と、話す前にあきらめていないでしょうか。ひとことだけでも、受けとってくれる人はいるものです。","t":"people"},{"s":"さそいを全部ことわるのも、全部うけるのも、どちらかに決めなくていいのです。「少しだけ顔を出す」という中間の選びかたも、持っていてかまいません。","t":"people"},{"s":"ひとりで考えこんでいた計画を、だれかに話すつもりで書いてみるのも手です。説明しようとすると、順番が自然にそろってきます。","t":"doing"},{"s":"こもっているあいだに、返事や手続きがたまっているのかもしれません。いちばん小さなものをひとつだけすませて、今日はおしまいにしても大丈夫です。","t":"doing"}],"care":["カーテンをあけて、外の光を部屋に入れてみる。","頭のなかの考えを、紙にそのまま書き出してみる。","気をゆるせる人に、短いあいさつを送ってみる。","ラジオや音声番組を流して、人の声を聞いてみる。","玄関やベランダに出て、空を見あげてみる。","考えごとにタイマーをかけ、鳴ったらおしまいにする。"]}},{"id":10,"name":"運命の輪","upright":{"keywords":["変化のとき","めぐり","流れにのる"],"messages":[{"s":"なにかが動きだしそうな気配を、心が感じとっているのかもしれません。変わっていくことを、こわがらなくても大丈夫です。","t":"mind"},{"s":"ものごとには、自分の力では決められない流れがあります。今日は、その流れに少し身をあずけてみませんか。","t":"mind"},{"s":"季節や天気がうつるように、体の調子にも波があります。元気な日もそうでない日も、どちらも自然なめぐりのひとつです。","t":"body"},{"s":"動く時期があれば、静かに力をためる時期もあります。今日がどちらなのか、体に聞いてみてもいいですね。","t":"body"},{"s":"人との距離は、近づいたりはなれたりしながら変わっていきます。いまの距離を、そのまま受けとめておくだけで十分です。","t":"people"},{"s":"タイミングが合うと、ものごとは少ない力で進みます。「いまならできそう」と感じることから、手をつけてみるのもよさそうです。","t":"doing"},{"s":"うまくいった日は「いい日だったね」と、そうでない日は「そういう日もある」と、自分に声をかけてみてはいかがでしょう。","t":"mind"},{"s":"まわりの変化のすべてに、ついていく必要はありません。輪のまんなかのように、動かない自分の軸をもっていていいのです。","t":"mind"},{"s":"気分があがったりさがったりするのは、心がちゃんと動いているからです。どの気持ちも、とどまらずにうつりかわっていきます。","t":"mind"},{"s":"終わったことや過ぎた季節を、にぎりしめていなくてもかまいません。手をひらくと、次のものを受けとる場所ができます。","t":"doing"},{"s":"思いがけない小さなうれしさに、気づきやすいときなのかも。偶然のめぐりあわせを、気軽に楽しんでみませんか。","t":"mind"},{"s":"先のことが見えなくても、そのときの自分がそのつど向きあっていけます。いまから全部にそなえなくても、かまわないのです。","t":"doing"},{"s":"体のペースを、まわりの速さに合わせなくてもいいときです。ゆっくり回る日の体を、おくれているとは呼ばなくていいのです。","t":"body"},{"s":"眠さやだるさは、体がめぐりを調整している最中なのかもしれません。輪が回りきるまで、むりに動かさなくても大丈夫です。","t":"body"},{"s":"一日のなかにも、体には上り坂と下り坂があります。夕方に力がぬけるのは、輪が自然に回っているだけなのかもしれません。","t":"body"},{"s":"まわりの人の機嫌や調子も、日によってめぐっています。今日そっけなく感じた相手も、たまたま輪の下にいるだけかもしれません。","t":"people"},{"s":"自分が助ける番のときもあれば、助けてもらう番のときもあります。めぐりが自分のほうに回ってきた日は、差し出された手を、そのまま取ってみてもいいのです。","t":"people"},{"s":"あの人は順調そう、と感じて心がざわつく日もあります。輪の位置がたまたまちがうだけで、だれの道にも上りも下りもあります。","t":"people"},{"s":"人の輪も、季節のようにめぐって入れかわるものです。いま近くにいてくれる人との時間を、そのまま味わっていていいのです。","t":"people"},{"s":"ひとつ終わると次が始まる、その切れ目に少し間をとってみるのはどうでしょう。輪が一周したところで、ひと息つくのは自然なことです。","t":"doing"},{"s":"大きく変える前に、小さな順番の入れかえから試してみるのもひとつです。朝と夜の予定を入れかえるだけでも、流れは動きだすことがあります。","t":"doing"}],"care":["空をながれる雲を、五分だけ目で追ってみる。","季節を感じるものを、ひとつ部屋にかざってみる。","いつもとちがう道や順番を、ひとつ試してみる。","最近変わったことを三つ、ノートに書き出す。","手首や足首を、ゆっくり大きくまわしてみる。","好きな曲を一曲、ただ流れるままに聴いてみる。"]},"reversed":{"keywords":["停滞感","流れへの抵抗","待ちどき"],"messages":[{"s":"ものごとが思うように動かず、足ぶみしているように感じるのかもしれません。それは力不足ではなく、めぐりの谷間にいるだけのこともあります。","t":"mind"},{"s":"変わりたくない、と心がふんばっていませんか。その抵抗は、いまあるものを大切に思う気持ちのあらわれでもあります。","t":"mind"},{"s":"流れにさからって力を入れつづけると、体はくたびれます。力をぬいて、ただ浮かぶようにすごす時間を、自分に許してみてはいかがでしょう。","t":"body"},{"s":"歯車がかみあわない日は、動かないことがいちばんのケアになることもあります。今日は「待つ日」と決めてしまっても大丈夫です。","t":"doing"},{"s":"調子の出ない日は、人と会う予定を少なめにしてもかまいません。気をつかわずにいられる相手とだけ、すごすのもよさそうです。","t":"people"},{"s":"うまく進まない用事は、まだ機が熟していないだけなのかも。いったん横において、別の日にまわしてみませんか。","t":"doing"},{"s":"うまくいかないことを、自分のせいにしすぎていないでしょうか。「めぐりあわせもあるよ」と、ひとこと言ってあげて。","t":"mind"},{"s":"人の都合や状況の変化に、ふりまわされる日がつづいたのかもしれません。すべてに応えなくても、自分の一日は自分のものです。","t":"people"},{"s":"自分では変えられないことを、なんとかしようと抱えこんでいるのかも。手のとどかないものは、いったんおろしてしまっても、だれも責めません。","t":"doing"},{"s":"同じことのくりかえしに、うんざりする気持ちがあっても自然です。その気持ちを、紙に書いて外に出してみるのはどうでしょう。","t":"mind"},{"s":"大きな変化がなくても、今日の空や風は昨日と少しちがいます。小さなちがいを見つけることを、遊びにしてみてもいいですね。","t":"mind"},{"s":"下り坂のように感じるときは、急いでのぼりなおす必要はありません。流れが変わるまで待てる自分を、心づよく思っていいのです。","t":"mind"},{"s":"停滞しているように感じる時期は、体のほうもどこか重たくなりがちです。その重さを、なまけではなく「充電中」と呼んでみませんか。","t":"body"},{"s":"流れが止まったように感じる日は、体のなかの流れも細くなりがちです。手足を軽くふって、小さなめぐりから先に動かしてみるのもひとつです。","t":"body"},{"s":"思うように進まないいらだちが、首や肩にたまっているのかも。あたたかいタオルをあてるような、小さな手あてから始めてもいいのです。","t":"body"},{"s":"眠りの深さや、朝の目ざめにばらつきが出やすいときかもしれません。整えようとあせらず、今日の体のありのままを受けとめてあげて。","t":"body"},{"s":"相手の変化やタイミングを、自分の力で動かすことはできません。待つあいだ、自分の心地よさを守ることに力をつかってもいいのです。","t":"people"},{"s":"輪がひとりでは回しきれないときは、だれかに少し押してもらってもいいのです。流れは、人の手を借りても動きだします。","t":"people"},{"s":"「どうしてわかってくれないの」という気持ちが頭のなかで回りつづけるなら、いったんその人から心の距離をとってみるのも手です。","t":"people"},{"s":"進むものと止まっているもの、いまは分けて考えてみませんか。止まっているほうに費やす時間を、動くほうに回すだけで、一日の重さはずいぶん変わります。","t":"doing"},{"s":"進まない用事をにらみつづけるより、流れが変わったときにすぐ動けるよう、小さな準備だけをしておくのも手です。待つ時間にも、できることはあります。","t":"doing"}],"care":["時計の秒針がひとまわりするあいだ、手を止める。","進まない用事を紙に書いて、引き出しにしまう。","コップの水をゆっくりまわして、うずを見つめる。","カレンダーをながめ、なにもない日に丸をつける。","お湯がわくまでのあいだ、なにもせずに待ってみる。","洗面器にお湯をはり、手をゆっくりひたしてみる。"]}},{"id":11,"name":"正義","upright":{"keywords":["バランス","公平なまなざし","誠実さ"],"messages":[{"s":"ものごとを落ちついて見つめられる、静かな心のときなのかもしれません。その冷静さは、自分を守る力にもなります。","t":"mind"},{"s":"与えることと受けとることのつりあいを、そっとたしかめてみませんか。自分のほうの皿にも、なにかをのせていいのです。","t":"people"},{"s":"はたらく時間と休む時間の天びんは、いまどちらにかたむいているでしょう。体は、その答えを正直に教えてくれます。","t":"body"},{"s":"相手にも自分にも、同じだけの思いやりを向けてみてもいいかもしれません。自分だけがゆずる関係でなくて大丈夫です。","t":"people"},{"s":"引きうけていることを、いちど全部ならべてながめてみるのもよさそうです。自分の持ち分と、そうでないものが見えてくることがあります。","t":"doing"},{"s":"人をみとめるときと同じものさしで、自分のこともはかってみてはいかがでしょう。ちゃんとやっている事実が、いくつも見つかるかもしれません。","t":"mind"},{"s":"できることとできないことを、正直に伝えてもかまいません。はっきりした線は、相手への誠実さでもあります。","t":"people"},{"s":"気持ちがゆれたときは、事実と感じたことを分けてながめてみると、少し落ちつくことがあります。どちらも大切で、どちらも本当のことです。","t":"mind"},{"s":"すんだことの貸し借りを、心のなかで数えつづけなくてもかまいません。もう帳じりは合っている、と区切りをつけてみるのもひとつです。","t":"people"},{"s":"はたらいた分だけ、楽しむ時間をもつのは公平なことです。今日の自分へのねぎらいを、ひとつ用意してみませんか。","t":"mind"},{"s":"選んだことの手ごたえは、あとからゆっくりわかってくることもあります。あわてずに、ひとつひとつをていねいに進めれば十分です。","t":"doing"},{"s":"よく考えて出した答えなら、それがいまの自分の最善です。その判断を、自分で支えてあげてもいいですね。","t":"mind"},{"s":"暑すぎず寒すぎず、体がちょうどいいと感じる温度や明るさに、部屋を少し合わせてみませんか。環境との小さなつりあいも、体へのいたわりです。","t":"body"},{"s":"寝る時間と起きる時間が、日によって大きくずれていませんか。体の時計をそろえることも、自分への公平なあつかいのひとつです。","t":"body"},{"s":"吸う息と吐く息の長さを、同じくらいにそろえてみるのもひとつです。呼吸のつりあいがとれてくると、体のまんなかが静かになっていきます。","t":"body"},{"s":"座りっぱなしの時間と、体を動かす時間。その差が大きくなりすぎていないか、夕方にいちどふりかえってみるのも手です。","t":"body"},{"s":"意見のちがう人の話も、最後まで聞いてみると、見えかたが変わることがあります。聞いたあとで、自分の考えを変えても変えなくても大丈夫です。","t":"people"},{"s":"やることの重さは、どれも同じではありません。重いものをひとつすませたら、軽いものを二つ三つで、今日の分はつりあうのだと思います。","t":"doing"},{"s":"急ぎの用事に、ほかの用事まで同じ重さで引きずられていませんか。急ぐものはひとつかふたつで、あとは順番を待っていてくれます。","t":"doing"},{"s":"終わった用事を、消すだけでなく「できた」の列に書きうつしてみるのも手です。やった事実が目に見えると、残りの量も正しくはかれます。","t":"doing"}],"care":["今日したことと休んだことを、左右に書きくらべる。","背すじを剣のようにまっすぐ立てて、ひと息つく。","両足に同じだけ体重をのせて、しずかに立つ。","両手に同じくらいの重さのものをのせ、くらべてみる。","引きうけすぎていることを、ひとつ見つけてみる。","今日の自分のよかった点を、事実としてひとつ挙げる。"]},"reversed":{"keywords":["かたより","自分への厳しさ","不公平感"],"messages":[{"s":"なんだか不公平だ、わりに合わない、と感じているのかもしれません。その感覚は、無理がかさなっていたことを教えてくれています。","t":"mind"},{"s":"自分にだけ、きびしい判決をくだしていないでしょうか。今日は裁く役をおりて、自分の言い分もゆっくり聞いてあげて。","t":"mind"},{"s":"かたよりは、体にもあらわれます。片方の肩ばかりに荷物をかけていないか、たしかめてみるだけでも、体はほっとします。","t":"body"},{"s":"「休むにはまだ足りない」と思うときほど、休息が必要なのかも。休むことに、資格や理由はいりません。","t":"body"},{"s":"自分ばかりが引きうけている、と感じたら、少しわけて持ってもらうことを選んでもいいのです。それは、つりあいをもどすための自然な一歩です。","t":"people"},{"s":"正しくやろうとするあまり、手が止まっていませんか。七割のできばえで、今日はよしとしてみるのはどうでしょう。","t":"doing"},{"s":"過去の選択を、何度も量りなおしてしまう日もあります。そのときの自分なりに考えて選んだのだと、認めてあげても大丈夫です。","t":"mind"},{"s":"なんでも自分の責任のように感じて、背負いこんでしまうことがあります。ここから先は引きうけない、と線を引くことも、正しさのひとつです。","t":"people"},{"s":"くやしさや納得のいかなさを、正しくないものとして押しこめなくてかまいません。感じることに、まちがいはないのです。","t":"mind"},{"s":"どちらが正しいかを決める手を、少し休めてみてもいいかもしれません。判定をくださない一日が、心をやすませてくれることもあります。","t":"mind"},{"s":"楽しむことを、ごほうびとして後まわしにしがちな日もあります。なにも成しとげていない日にも、よろこびは受けとっていいものです。","t":"mind"},{"s":"バランスをくずしたと気づけたこと自体が、感覚がはたらいているあかしです。そこから少しずつ、もどしていけば十分です。","t":"mind"},{"s":"疲れの申し立てを、体はずっと前から出していたのかもしれません。その訴えを後まわしにせず、今日は先に聞いてみませんか。","t":"body"},{"s":"眠る時間をけずってつじつまを合わせてきたなら、体の天びんはかなりかたむいているのかも。今夜は早く横になる側に、重さをもどしてあげて。","t":"body"},{"s":"休憩を抜いて取りもどそうとすると、天びんはさらにかたむきます。五分でも手を止めて、体に休みの取り分をわたしてみませんか。","t":"body"},{"s":"人のものさしで自分をはかると、いつも足りない気がしてしまいます。ものさしをいったん相手に返して、自分の基準で見てみるのも手です。","t":"people"},{"s":"まちがいを指摘されると、自分の全部を否定された気がする日もあります。相手がはかったのは一部分だけで、人としての価値ではありません。","t":"people"},{"s":"相手の都合ばかりが優先されていると感じたら、自分の都合も同じ重さで伝えてみませんか。それは要求ではなく、つりあいの確認です。","t":"people"},{"s":"ひとりで持っている用事のなかに、本来は分けあうはずのものがまじっていませんか。「ここは半分お願いしたい」と、天びんに相手の皿も置いてみても。","t":"doing"},{"s":"やらなければ、と思っていることのいくつかは、だれにも頼まれていないものかもしれません。自分で足したおもりなら、自分でおろしてもいいのです。","t":"doing"},{"s":"やることを足してバランスをとるより、ひとつ減らしてつりあいをとる。そんな引き算の段どりがあってもいいと思います。","t":"doing"},{"s":"やることの最後のひとつまで消さないと休めない、という決まりを、今日はゆるめてもかまいません。残った分は、明日の自分が受けとってくれます。","t":"doing"}],"care":["自分を責める言葉を紙に書き、やさしく言いかえる。","かばんを持つ手や肩を、いつもと反対にしてみる。","「七割でよし」と声に出して、作業を切りあげる。","はかりや時計など、測るものから五分はなれる。","今日ゆるしたいことを、ひとつだけ選んでみる。","人から受けとったやさしさを、ひとつ思いだす。"]}},{"id":12,"name":"吊るされた男","upright":{"keywords":["立ち止まる","視点を変える","ゆだねる"],"messages":[{"s":"いまは動くより、立ち止まってながめる時間なのかもしれません。止まっていることにも、ちゃんと意味があります。","t":"doing"},{"s":"体が重くて動けない日は、体のほうが先に休みを選んでくれているのかも。そのまま、あずけてみませんか。","t":"body"},{"s":"何もしない時間は、からっぽではありません。静かに待つあいだにも、内側ではゆっくり整っていくものがあるのかもしれません。","t":"mind"},{"s":"行きづまりを感じたら、見る角度をくるりと変えてみてもいいかもしれません。同じ景色が、少しちがって見えることがあります。","t":"mind"},{"s":"答えを急がなくても大丈夫です。宙に浮かせたままにしておくうちに、自然と見えてくるものもあります。","t":"mind"},{"s":"「いまは待つとき」と、自分にそっと声をかけてみる。焦る気持ちごと、そこに置いておけます。","t":"mind"},{"s":"だれかのために動けない自分を、責めなくていいのです。今日は手を出さずに見守るだけでも、じゅうぶんです。","t":"people"},{"s":"思いどおりに進めようとする力を、少しだけゆるめてみる。握っていた手のひらを、そっとひらくような気持ちで。","t":"doing"},{"s":"もどかしさや宙ぶらりんな気分は、無理に追いはらわなくてかまいません。そのまま、ただ感じてみるのもひとつです。","t":"mind"},{"s":"まわりが先へ進んで見えても、自分の時間はちゃんと流れています。ゆっくりでしか見えないものもあるようです。","t":"people"},{"s":"用事のない時間を、用事を入れずにそのまま過ごしてみる。そんな何でもないひとときが、いまの心にはごちそうです。","t":"doing"},{"s":"動かないことを選べるのは、自分を信じているからこそ。流れに身をまかせる静かな強さが、すでにあります。","t":"mind"},{"s":"重たい体を、きょうは持ち上げないでおく。横になって天井をながめるだけでも、体の内側では休みがすすんでいます。","t":"body"},{"s":"呼吸が浅くなっていたら、吐く息のほうを少し長くしてみる。重力に体をゆだねるように息を落とすと、こわばりがほどけやすくなるようです。","t":"body"},{"s":"いすに足をのせて、頭より足を高くしてみる。さかさまに近いかっこうで体をあずけると、一日ぶんの重さが、別の方向へ流れていくようです。","t":"body"},{"s":"うつぶせや横向きなど、いつもとちがう向きで横になってみる。体の置き方を変えるだけで、休まる場所が変わることがあります。","t":"body"},{"s":"相手のことが分からなくなったら、立場を入れかえて見てみる。さかさまの目線が、気持ちのほんとうの形を教えてくれそうです。","t":"people"},{"s":"人のために動けない時期は、動けないことをそのまま伝えてみても。「いまは何もできないけれど、気にかけている」のひとことで、つながりは十分に保てます。","t":"people"},{"s":"まわりから「止まっている」と見られても、動かない時間を選んでいるのは自分です。人の見立てと自分の実感がちがっても、実感のほうを信じていてかまいません。","t":"people"},{"s":"進めている途中のことを、今日は一時停止にしてみる。再開のボタンは、自分の好きなときに押してかまいません。","t":"doing"},{"s":"今日の予定を、ひっくり返して後ろから見てみる。順番にこだわらなければ、急がなくていいものが案外多いのかもしれません。","t":"doing"}],"care":["床に寝ころんで、足を壁やソファにあずけてみる。","頭を少しかたむけて、部屋をななめに見てみる。","ふだん座らない場所から、部屋をながめてみる。","写真や絵を一枚、さかさまにして見てみる。","窓の外の木を、枝の先まで目でたどってみる。","タイマーを五分かけて、何もしないで過ごす。"]},"reversed":{"keywords":["がまんしすぎ","先のばし","ゆるめどき"],"messages":[{"s":"待つことに、少し疲れてきているのかもしれません。疲れたと感じるのは、それだけ長く待ちつづけてきたからです。","t":"mind"},{"s":"同じ姿勢でこらえ続けると、体はこわばっていきます。そのこわばりは、そろそろ体勢を変えたいという合図かも。","t":"body"},{"s":"だれかのためにと、自分のぶんを差し出しすぎていませんか。そのやさしさを、今日は自分にも向けていいのです。","t":"people"},{"s":"先のばしにしていることがあっても、怠けているわけではありません。いまは力をためている途中、という見方もできます。","t":"doing"},{"s":"引き受けなくてもよかった役目まで、背負っているのかもしれません。ひとつ返したとしても、だれかを見捨てることにはなりません。","t":"people"},{"s":"報われない気持ちや、くやしさが出てきたら、そのまま認めてみてください。がまんの下にあった本音です。","t":"mind"},{"s":"「休んだら置いていかれる」という思いが、休みを遠ざけているのかも。止まることと、取り残されることは別のものです。","t":"mind"},{"s":"ひとりで耐えなくても大丈夫です。「ちょっとしんどい」と口にするだけで、気持ちが少し軽くなることがあります。","t":"people"},{"s":"耐えることが習慣になると、やめどきが見えにくくなります。もう十分、と自分に言ってもいい頃です。","t":"mind"},{"s":"動きだすきっかけは、足の指先をそっと動かすくらいで十分です。大きな一歩は、まだなくてかまいません。","t":"body"},{"s":"がまんの合間に、自分のためだけの楽しみをひとつ。後回しにしてきた「好き」を、思い出してみませんか。","t":"mind"},{"s":"身動きがとれないように感じても、足をほどくタイミングは自分で決めていいのです。あわてなくて大丈夫です。","t":"mind"},{"s":"だるさが抜けないのは、気力が足りないからではなく、長くこらえた反動かも。こらえた時間のぶんだけ、休みも長めに見ておいて大丈夫です。","t":"body"},{"s":"正座のあとの足のように、長くこらえた体は、急に動かすとつらいものです。少しずつほぐすつもりで、ゆっくり起きあがってみても。","t":"body"},{"s":"片足だけで立ちつづけてきたような疲れがあるなら、両足をそろえて、ゆかに重さをおろしてみる。それだけで、少しほっとしませんか。","t":"body"},{"s":"人の予定に合わせて自分を宙づりにしていると、だんだん息が苦しくなります。都合を聞かれたら、自分の都合から答えてみてもいいのです。","t":"people"},{"s":"相手のためと言いながら、認めてほしい気持ちがかくれていることもあります。それに気づけたのは、心のせまさではなく正直さです。","t":"people"},{"s":"保留にしたままの用事が、頭のすみで場所をとっているのかも。やるか手放すか、どちらかに決めてみると、頭に少し空きができそうです。","t":"doing"},{"s":"先のばしの奥には、「ちゃんとやりたい」がひそんでいることも。ざっくりでいいと決めてしまうと、手がすっと動きだすものです。","t":"doing"},{"s":"ひとつの方法に、こだわりすぎているのかもしれません。やり方を変えるのは、あきらめではなく、持ち方をかえるだけのことです。","t":"doing"},{"s":"やりかけのまま止まっている仕事は、途中であることが悪いわけではありません。「ここまで」と印をつけて閉じるだけでも、宙ぶらりんの重さは変わります。","t":"doing"}],"care":["床やふとんの上で、手足を大の字にひろげてみる。","足を組みかえて、足首をゆっくり回してみる。","干しっぱなしの洗濯物を、一枚だけ取りこむ。","ずっと同じ姿勢なら、立ち上がって向きを変える。","止まっていた用事に、一分だけ手をつけてみる。","今日は断ってもいいことを、ひとつ選んでみる。"]}},{"id":13,"name":"死神","upright":{"keywords":["区切り","手放し","生まれ変わり"],"messages":[{"s":"ひとつの季節が、静かに終わろうとしているのかもしれません。終わりは、ここまで歩いてきた証でもあります。","t":"mind"},{"s":"役目を終えたものを、そっと見送ってみる。手放したあとの身軽さを、ゆっくり味わってみてください。","t":"doing"},{"s":"終わることへのさみしさは、大切にしてきたしるしです。惜しむ気持ちを、急いで片づけなくてかまいません。","t":"mind"},{"s":"体も、古い疲れを脱ぎたがっているようです。今夜は早めに一日を閉じて、眠りにゆだねてみませんか。","t":"body"},{"s":"続けることだけが誠実さではありません。きりのいいところで終わりにするのも、自分を大切にする選択のひとつです。","t":"doing"},{"s":"以前はしっくりきていた関係や場所が、いまの自分に合わなくなることもあります。それは、どちらのせいでもないのです。","t":"people"},{"s":"「これはもう、おしまいにしていいよ」と、自分に声をかけてみる。区切りは、自分でつけていいものです。","t":"mind"},{"s":"「前はできていたから」と、昔の自分の基準で引き受けなくて大丈夫です。いまの自分に合うぶんだけ、受けとれば十分です。","t":"doing"},{"s":"何かが終わったあとは、すぐ次を探さなくても平気です。しばらくは、何もない静けさのなかで休んでいていいのです。","t":"mind"},{"s":"古いものを片づけたあとに、忘れていた楽しみがひょっこり顔を出すことがあります。小さな芽のように、そっとながめてみても。","t":"mind"},{"s":"変わっていく速さは、木の葉が色づくくらいで十分です。ゆっくり移りかわっていく自分のままで、今日を過ごしてかまいません。","t":"mind"},{"s":"これまで何度も、終わりと始まりをくぐり抜けてきました。変わっていく力は、もともと自分に備わっています。","t":"mind"},{"s":"ずっと張っていた力が、ふっと抜けるときがあります。その脱力は、ひとつの終わりを体が受け入れた合図なのかもしれません。","t":"body"},{"s":"お風呂やシャワーで、今日いちにちを流しておしまいにする。体から区切りをつけると、頭もあとからついてくることがあります。","t":"body"},{"s":"爪や髪がのびるように、体は静かに入れかわりつづけています。疲れが抜けていく順番も、体にまかせておいてかまいません。","t":"body"},{"s":"部屋着に着替えて靴下をぬぐ、そんな小さな動作が、体に「今日はここまで」と知らせる区切りになります。がんばった分は、服ごとぬいでしまって大丈夫です。","t":"body"},{"s":"疎遠になった人を、無理につなぎとめなくても大丈夫です。離れていくつながりもあれば、形を変えて残るものもあります。","t":"people"},{"s":"「いい人」でいる役目を、そろそろ下ろしてもいいのかもしれません。役目を終えても、自分という人が消えるわけではないのです。","t":"people"},{"s":"人の目を気にして続けてきたことは、終わらせても案外だれも困らないものです。いちばん気にしていたのは、自分の目だったのかもしれません。","t":"people"},{"s":"だれかの変化を、止めようとしなくてもいいのです。相手の季節が移るのを、少し離れたところからただながめているのもひとつです。","t":"people"},{"s":"やることリストのなかに、もう意味を失った項目が残っていませんか。線を引いて消すことも、終わらせ方のひとつです。","t":"doing"},{"s":"終わりかけの仕事を、きれいに仕上げようとしすぎなくて大丈夫です。閉じることそのものが、いちばん大事な作業になることも。","t":"doing"}],"care":["使い終えたメモやレシートを、三枚だけ手放す。","枯れた葉や花がらを、そっと摘みとってみる。","終わりにしたいことを紙に書いて、折りたたむ。","夕暮れの空の色が変わるのを、しばらくながめる。","カレンダーの終わった予定に、線を引いてみる。","古いタオルを一枚、掃除用に切って使い道を変える。"]},"reversed":{"keywords":["手放せなさ","ためらい","ゆるやかな変化"],"messages":[{"s":"終わりにしたいと感じながら、まだ握っているものがあるのかもしれません。握ったままでいる自分を、急がせなくて大丈夫です。","t":"mind"},{"s":"変わることがこわいのは、とても自然なことです。こわがっている自分を、そのまま隣に座らせてあげてください。","t":"mind"},{"s":"終わったはずの疲れを、体がまだ抱えていることがあります。今日は、昨日までのぶんも休ませるつもりで過ごしていいのです。","t":"body"},{"s":"なんとなく続けていることほど、じわじわと力を使うものです。やめるかどうかは、ひと休みしてから考えても遅くありません。","t":"doing"},{"s":"区切りは、引き出しひとつぶんくらいの小ささで足ります。今日は、ひとつ終わらせるだけにしてみませんか。","t":"doing"},{"s":"形だけ残っているつながりに、気をつかい続けていませんか。返事を少し遅らせるくらいの距離も、ひとつの選び方です。","t":"people"},{"s":"「まだ決められなくてもいいよ」と、自分に言ってみる。迷う時間も、区切りへ向かう道の一部です。","t":"mind"},{"s":"手放すことは、なかったことにするのとはちがいます。思い出はそのまま持って、重さだけを下ろすこともできます。","t":"mind"},{"s":"答えの出ない考えごとがつづく夜は、結論を出す時間ではないのかも。考えごとはそのまま、布団に預けてしまいませんか。","t":"mind"},{"s":"過ぎたことへの後悔が、いまの時間にまで入りこんでくる日もあります。「それはもう終わったこと」と、そっと扉を閉めてみても。","t":"mind"},{"s":"古い習慣のすきまに、新しい楽しみをひとつだけ置いてみる。入れかえるのではなく、そっと足すだけでかまいません。","t":"mind"},{"s":"さなぎの中では、外から見えなくても変化が進んでいます。止まって見えるいまも、ちゃんと途中にいるのです。","t":"mind"},{"s":"変わりたくない気持ちが強いとき、体は守るようにかたくなります。そのかたさを、まずは敵にしないであげてください。","t":"body"},{"s":"眠りが浅かったり、夢が多かったりするのは、心が区切りをつけようとしている最中なのかも。朝すこしぼんやりしていても、大丈夫です。","t":"body"},{"s":"手放せずにいるものの重さが、そのまま体の重さになっていることがあります。重いままで、横になってしまってかまいません。","t":"body"},{"s":"気温の変化に体が追いつかないときのように、心の区切りにも、体が追いつくまでの時間があります。追いつくのを、ゆっくり待っていても。","t":"body"},{"s":"終わった関係を、心のなかで何度もやり直していませんか。相手を手放せないのではなく、そのときの自分を手放せないだけのこともあります。","t":"people"},{"s":"離れたほうが楽だと分かっていても、情が残ることはあります。きっぱり切れないのは、冷たくなれないやさしさがあるからです。","t":"people"},{"s":"「前と同じでいて」という期待を感じると、変わるのをためらってしまいがちです。相手の期待は相手の荷物、と分けて考えてみても。","t":"people"},{"s":"まわりの区切りの速さに、自分を合わせなくて大丈夫です。手放すのにかかる時間は、それだけ大切にしてきた時間の長さでもあります。","t":"people"},{"s":"自分がやめたら迷惑になる、と思って続けている仕事があるのかも。引きつぐ相手を思い浮かべるだけでも、区切りへ半歩すすめます。","t":"doing"},{"s":"一気に終わらせるのがむずかしければ、少しずつ小さくしていく終わり方もあります。ゆっくりでも、それも立派な区切りです。","t":"doing"},{"s":"古いやり方から離れにくいのは、それで乗りこえてきた時期があったからです。感謝だけ残して、方法のほうは新しくしてもいいのです。","t":"doing"}],"care":["迷っている物を、ひとまず箱に入れて置いておく。","引き出しをひとつだけあけて、中をながめてみる。","開いたままのページやタブを、ひとつだけ閉じる。","昔の写真を一枚だけ見て、そっとしまう。","着なくなった服を一着、たたみ直してみる。","道ばたや鉢植えに、季節の変化をひとつ探す。"]}},{"id":14,"name":"節制","upright":{"keywords":["調和","ほどよさ","ゆるやかな流れ"],"messages":[{"s":"進みたい気持ちと休みたい気持ち、どちらも本当の声です。片方を消さずに、ほどよく混ぜあわせてみませんか。","t":"mind"},{"s":"体が冷えていたら一枚はおり、暑ければ風を通す。体にとっては、そんな小さなさじ加減がなによりのいたわりです。","t":"body"},{"s":"急がず、止まりもせず、水が注がれるくらいの速さで。いまのゆるやかな歩みが、いちばん無理のないペースのようです。","t":"doing"},{"s":"百点か零点かではなく、六十点でよしとする日があっても大丈夫です。ほどほどは、手抜きとはちがいます。","t":"doing"},{"s":"相手に合わせるぶんと、自分を通すぶん。その割合を、今日は少しだけ自分寄りにしてみてもいいかもしれません。","t":"people"},{"s":"気持ちが大きくゆれたときは、すぐにしずめようとしなくて大丈夫です。二つの水がなじむように、時間がゆっくり混ぜてくれることもあります。","t":"mind"},{"s":"少し動いたら、少し休む。そのくり返しが、いまの心と体をなめらかに保ってくれそうです。","t":"body"},{"s":"「ちょうどいいところで止めていいよ」と、自分に伝えてみる。少し余力を残して終えるのも、やさしい加減です。","t":"doing"},{"s":"与えるばかりでも、受けとるばかりでも、器はかたよります。注いだぶんだけ、注いでもらうことを自分に許してみても。","t":"people"},{"s":"極端な決めつけを、ひとつ薄めてみる。「いつも」や「絶対」を「ときどき」に変えるだけで、気持ちがやわらぐことがあります。","t":"mind"},{"s":"好きな音楽や香りを、少しずつゆっくり味わってみる。たくさんでなくても、ていねいに味わうだけで満ちてくるものがあります。","t":"mind"},{"s":"自分にとってのちょうどよさは、自分の感覚がいちばんよく知っています。その感覚にまかせて、今日の加減を決めてかまいません。","t":"mind"},{"s":"歩く速さを、いつもよりほんの少しおとしてみませんか。せかせかでもだらだらでもない歩き方が、体にはいちばんなじむようです。","t":"body"},{"s":"よく動いた翌日は、同じだけ動かなくてもかまいません。力を出す日とゆるめる日を一日おきに混ぜるくらいが、体には長つづきする加減のようです。","t":"body"},{"s":"部屋の明るさや音の大きさを、体がほっとするところまで少しだけ寄せてみる。目や耳をいたわるのも、加減のうちです。","t":"body"},{"s":"相手との温度差を、無理にそろえなくても大丈夫です。ぬるめのところで落ちつく関係も、それはそれで心地よいものです。","t":"people"},{"s":"話す時間と聞く時間を、半分ずつくらいにしてみる。どちらかに寄っていたと気づくだけでも、人との間合いはととのってきます。","t":"people"},{"s":"まわりと自分をくらべて、どちらが上かを決めなくていいのです。温度のちがう水が合わさって飲みごろになるように、ちがいはそのままで役に立ちます。","t":"people"},{"s":"重い用事と軽い用事を、交互に並べてみる。濃いものと薄いものを混ぜるように組むと、一日の流れがなめらかになりそうです。","t":"doing"},{"s":"全部を同じ力で進めなくて大丈夫です。力を入れるところと流すところを分けるだけで、同じ量でも疲れ方がちがってくるものです。","t":"doing"}],"care":["コップからコップへ、水をゆっくり移しかえてみる。","熱いお茶に水を少し足して、飲みごろの温度にする。","片足ずつ床をふみしめて、左右の重さをくらべる。","今日の予定を、動く時間と休む時間に色分けする。","両方の手のひらを合わせて、温度がなじむのを待つ。","明るい曲と静かな曲を、半分ずつ続けて聴いてみる。"]},"reversed":{"keywords":["両極端","注ぎすぎ","配分の見直し"],"messages":[{"s":"どこか一か所に、力を注ぎすぎているのかもしれません。それだけ一生懸命だった、ということです。","t":"doing"},{"s":"夜ふかしや働きづめが続くと、体の器から水がこぼれはじめます。今日は、あふれるまえに蛇口をしめる日にしてみても。","t":"body"},{"s":"急ぎすぎた翌日に、何もできなくなる。そんな波があるなら、速いほうを少しゆるめてみるのもひとつです。","t":"doing"},{"s":"やることを詰めこみすぎると、まざらないまま渦になってしまいます。ひとつずつ別の器に分けてみると、少し見通しやすくなりそうです。","t":"doing"},{"s":"相手の気持ちを優先するあまり、自分のぶんが残っていないようです。自分の器を先に満たす日があっても大丈夫です。","t":"people"},{"s":"いらだちや落ちこみが大きくゆれるのは、疲れがたまっているサインかも。気持ちの問題ではなく、休みが足りないだけのこともあります。","t":"mind"},{"s":"休んでいるつもりでも、頭はずっと働いていることがあります。休み方のほうを、少し変えてみてもいいかもしれません。","t":"body"},{"s":"「やりすぎたね、おつかれさま」と、責めずに声をかけてあげてください。かたむいた分は、あとからゆっくり戻せば足ります。","t":"mind"},{"s":"がまんしすぎるか、一気にあふれさせるか。その間にある「少しだけ伝える」を、試してみませんか。","t":"people"},{"s":"完璧なバランスを目指すこと自体が、重荷になっているのかも。ぐらつきながら立っているくらいで、ちょうどいいのです。","t":"mind"},{"s":"役に立つことばかりで、一日を埋めていませんか。何の役にも立たない楽しみを、ひとさじ混ぜてみてください。","t":"mind"},{"s":"ゆれた水面は、少し待てば自然にしずまっていきます。自分のなかにも、同じようにもとへ戻る力があります。","t":"mind"},{"s":"小さな疲れを「まだ大丈夫」で通りすぎていませんか。半分のところで腰をおろすほうが、あとで立ち上がるのも楽なようです。","t":"body"},{"s":"体のだるさと、頭のさえ方がちぐはぐな日があります。どちらかに合わせるなら、体のほうを基準にしておくと、あとに残る疲れが少ないものです。","t":"body"},{"s":"肩や腰の片側だけがこるなら、使い方がかたよっているのかもしれません。かばんを持つ手を変えるくらいの直し方で、十分です。","t":"body"},{"s":"合わせすぎて疲れる相手と、ぶつかりすぎて疲れる相手。どちらも、距離の目盛りを一つ動かすだけで、楽になることがあります。","t":"people"},{"s":"相手の機嫌の波に、自分まで一緒にゆれなくていいのです。その人の水面がゆれても、こちらの器までかたむける必要はありません。","t":"people"},{"s":"人のがんばりと自分のがんばりを、同じはかりにのせなくて大丈夫です。力の大きさも、注げる量も、人によってちがいます。","t":"people"},{"s":"全力か、手つかずか、の二択になりやすいなら、「半分だけやる」を予定に書いておきませんか。半端な進み方も、ちゃんと進み方です。","t":"doing"},{"s":"抱えている量が器を超えているなら、減らすことに引け目はいりません。ひとつ手放すことが、残りをきちんと注ぐための準備なのです。","t":"doing"}],"care":["今日やることを三つにしぼり、ほかは手をつけずにおく。","コップに半分だけ水を入れて、ゆっくり口にふくむ。","かたむいた額や置き物を、まっすぐに直してみる。","やりすぎたことと足りないことを、一つずつ書く。","はたらきすぎた目を、温めた手のひらでそっとおおう。","テレビや音楽の音量を、いつもより一段さげてみる。"]}},{"id":15,"name":"悪魔","upright":{"keywords":["とらわれ","執着","本音の欲求"],"messages":[{"s":"やめたいのにやめられないことが、あるのかもしれません。それは意志が弱いからではなく、そうやって今日をしのいできたからです。","t":"mind"},{"s":"自分をしばっているものは、思っているよりゆるく結ばれていることがあります。いまは、ゆるいと知っておくだけで十分です。","t":"mind"},{"s":"夜ふけの画面や、つい手がのびるもの。体がほんとうに求めているのは、刺激よりも休息のほう、ということもあります。","t":"body"},{"s":"欲しい、したい、という気持ちは悪いものではありません。おさえこむより、まず「そうなんだね」と聞いてあげてください。","t":"mind"},{"s":"離れたいのに離れられない関係に、気力を使っていませんか。いますぐ決めなくても、しんどいと認めるだけでかまいません。","t":"people"},{"s":"「やらないと」に追われるうちに、自分で自分をしばってしまうものです。その決まりはだれが決めたのか、ながめてみませんか。","t":"doing"},{"s":"心地よさや楽しみを味わうことに、うしろめたさはいりません。体がよろこぶ感覚を、今日はそのまま受けとってみても。","t":"body"},{"s":"ねたみや怒りのような、見たくない気持ちが出てくる日もあります。それも自分の一部として、いていいことにしてみる。","t":"mind"},{"s":"人の期待や顔色で、がんじがらめになっているのかも。こたえない期待がひとつあっても、自分の価値は変わりません。","t":"people"},{"s":"気晴らしと、あとで苦しくなるものは、似ているようでちがいます。終わったあとにほっとするほうを、選ぶ自由があります。","t":"mind"},{"s":"何かに夢中になりすぎて、休むきっかけを見失っているのかも。区切りの合図を、タイマーのような外のものに任せる手もあります。","t":"doing"},{"s":"とらわれていると気づけるのは、すでに一歩外から見られているということ。自分を見つめるその目を、信じていいのです。","t":"mind"},{"s":"寝不足の日ほど、体は刺激のあるものをほしがります。それは足りない休みを埋めようとしているだけなので、責めなくて大丈夫です。","t":"body"},{"s":"「もう少しだけ」と体を使い続けていると、限界の合図が聞こえにくくなります。止めどきは、頭より体のほうが先に気づいているものです。","t":"body"},{"s":"体の緊張が抜けないとき、無理にゆるめようとすると、かえってこわばります。まず、ぎゅっと力を入れてから、ふっと抜いてみませんか。","t":"body"},{"s":"だれかに合わせないと嫌われる、という思いにしばられている日があります。少し距離をとったからといって、関係がほどけてしまうわけではありません。","t":"people"},{"s":"人のものがうらやましく見えるのは、自分が欲しいものを教えてくれているのかも。くらべて落ちこむかわりに、欲しいもののほうをながめてみても。","t":"people"},{"s":"寄りかかられすぎても、寄りかかりすぎても、関係はだんだん重くなっていきます。輪を一つゆるめるのに、相手の許可を待たなくて大丈夫です。","t":"people"},{"s":"終わらせるまで手を止められない、ということがありませんか。途中で切り上げることも、自分の時間を自分の手に戻すやり方のひとつです。","t":"doing"},{"s":"すぐに手ごたえのあることばかりに、手がのびていませんか。地味で進みの遅いことにも、少し時間を戻してあげてもいいかもしれません。","t":"doing"},{"s":"やらなくても困らない習慣が、「やるべきこと」の顔をして居座っていることがあります。一つ外してみて、何も起きなければそれが答えです。","t":"doing"}],"care":["腕時計やアクセサリーを、いったんはずしてみる。","ついひらいてしまうアプリを、五分だけ閉じておく。","好きな手ざわりのものを、しばらくなでてみる。","したいこと、欲しいものを、遠慮なく三つ書き出す。","壁にうつる自分の影を、しばらくながめてみる。","手をぎゅっと握って、ゆっくりひらくのをくり返す。"]},"reversed":{"keywords":["解放","距離をおく","自由への一歩"],"messages":[{"s":"重たかったものから、少しずつ離れはじめているのかもしれません。ふっと軽くなる瞬間があったら、それを大事にしていいのです。","t":"mind"},{"s":"緊張でかたくなっていた首や肩が、ようやく力を抜きたがっているのかも。ゆるんでいく感覚に、ゆっくり身をまかせてみてください。","t":"body"},{"s":"やめたい習慣は、一気に断たなくてかまいません。今日は回数をひとつ減らすくらいの、やさしい離れ方でも十分です。","t":"doing"},{"s":"これ以上は踏みこまれたくない、という線が見えてきたのかもしれません。その感覚は、自分を守る大切な目印です。","t":"people"},{"s":"距離をおくことは、相手をきらうこととはちがいます。少し離れて息がしやすくなるなら、それがいまのちょうどいい間合いです。","t":"people"},{"s":"離れようとすると、さみしさや罪悪感が顔を出すことがあります。それは間違いの合図ではなく、変わりめの自然なゆれです。","t":"mind"},{"s":"また元に戻ってしまっても、自分を責めないでください。行きつ戻りつしながら、少しずつほどけていくものです。","t":"mind"},{"s":"「こうでないといけない」という思いこみを、ひとつ下ろしてみませんか。義務に見えていたことのなかに、選べることがまじっているようです。","t":"doing"},{"s":"抜けだす道を、自分だけで探さなくて大丈夫です。信頼できるだれかに話すと、からまりがゆるむことがあります。","t":"people"},{"s":"しばられていた時間が長いほど、自由は少し落ちつかないものです。何もない空白に、ゆっくり慣れていけば、それでかまいません。","t":"mind"},{"s":"だれの目も気にせず、自分が心地いいと感じるほうを選んでみる。小さな「こっちがいい」が、自由の手ざわりです。","t":"people"},{"s":"鎖をはずす手は、はじめから自分のものでした。選びなおす力は、いまもちゃんと手の中にあります。","t":"mind"},{"s":"きゅうくつな服やベルトをゆるめるみたいに、体をしめつけているものを一つ外してみる。体がひとまわりゆったりするのが、分かるかもしれません。","t":"body"},{"s":"手がのびそうになったとき、代わりに窓をあけて外の空気を吸ってみる。体に別の選択肢を渡しておくと、離れるのが少し楽になるようです。","t":"body"},{"s":"眠る前のひととき、何も見ず、何も持たず、ただ暗さに目を慣らしてみる。体にとっての自由は、そんな静かな時間のことかもしれません。","t":"body"},{"s":"のびをする、ごろんと転がる、好きなように体を動かしてみる。決まった形でない動きのなかに、体のほんとうの望みが見えてくることも。","t":"body"},{"s":"相手を変えようと力を入れていたなら、その手をゆるめてみませんか。ほどけるのは、自分のほうの鎖からです。","t":"people"},{"s":"「自分がやらなければ」と背負ってきたことを、一つ、人に渡してみる。渡したあとの手の軽さを、ゆっくり味わってみても。","t":"doing"},{"s":"やめることは、何も生まないわけではありません。手放した時間と気力は、そのまま自分のところへ戻ってきます。","t":"doing"},{"s":"自分で決めた段取りに、自分がしばられていることがあります。順番を入れかえても、飛ばしても、決めた自分がゆるせばそれでいいのです。","t":"doing"}],"care":["通知をひとつだけ、オフにしてみる。","からまったコードやひもを、一本だけほどいてみる。","カーテンをあけて、部屋に光を入れてみる。","両腕をぶらぶらゆらして、肩から力を逃がす。","靴をぬいで、はだしで床を歩いてみる。","「もうやめてもいい」と、小さく声に出してみる。"]}},{"id":16,"name":"塔","upright":{"keywords":["突然のゆらぎ","気づき","土台に戻る"],"messages":[{"s":"思いがけないことに、心がゆさぶられているのかもしれません。動揺するのは当たり前のことで、弱さではありません。","t":"mind"},{"s":"驚いたあとの体は、思う以上に力が入っています。まずは安心できる場所に腰をおろして、足の裏を床につけてみませんか。","t":"body"},{"s":"無理を重ねて高くしてきたものが、ぐらついて感じる日もあります。建て直しは急がず、今日は手を止めてながめるだけでも大丈夫です。","t":"doing"},{"s":"「こうあるはず」と信じていたものがゆらぐと、心細くなって当然です。けれど、壁がなくなってはじめて見える景色もあります。","t":"mind"},{"s":"ショックや怒り、かなしみが一度に押しよせても、整理しなくてかまいません。いまは、ただ通りすぎるのを待つ時間です。","t":"mind"},{"s":"「びっくりしたね、こわかったね」と、自分に声をかけてあげてください。それだけで、張りつめたものが少しほどけることがあります。","t":"mind"},{"s":"ひとりで受けとめきれないときは、だれかにそばにいてもらうだけで十分です。うまく説明できなくても、頼っていいのです。","t":"people"},{"s":"肩書きや見栄のような重たい冠は、落ちてみると頭が軽くなるものです。素の自分に戻りやすくなる、という面もありそうです。","t":"people"},{"s":"ゆれているさなかは、まわりの声や知らせから少し離れてかまいません。入ってくるものをしぼるのも、自分を守る方法です。","t":"people"},{"s":"大きくゆれた日は、何も決めずに眠るのがいちばんかもしれません。大事な判断は、地面がしずまってからで間に合います。","t":"doing"},{"s":"足もとがゆらぐときほど、変わらない小さなものが支えになります。いつものカップ、いつもの音楽に、そっと頼ってみるのもよさそうです。","t":"mind"},{"s":"積みあげたものが崩れても、地面はそこに残っています。何もなくなったように見えるときも、自分という土台は変わらずあります。","t":"mind"},{"s":"ショックのあとは、眠れなかったり、逆に眠りすぎたりすることがあります。いつもとちがう体のリズムを、しばらくはそのままにしておいてあげてください。","t":"body"},{"s":"胸のざわざわや、冷たくなった手は、体が全力で守ろうとしている最中のしるしです。落ちつくまで、あたたかいものを両手で包んでいても。","t":"body"},{"s":"雷のあとに雨がしずまっていくように、体のこわばりも、時間がたてばゆるんでいきます。急いで静めようとせず、ただ待っていていいのです。","t":"body"},{"s":"ふるえや涙が出てくるのは、体がためこんだ力を外へ出そうとしているからかも。止めずに、出るぶんだけ出してしまっても大丈夫です。","t":"body"},{"s":"だれかとのあいだで、築いてきたものが急に崩れたように感じるのかもしれません。直そうとする前に、まず自分の足もとを確かめてもいいのです。","t":"people"},{"s":"まわりがどう見ているかを気にする余裕は、いまはなくてかまいません。崩れた姿を見られることは、思うほど恥ずかしいことではありません。","t":"people"},{"s":"やることが一気に増えたように見えても、いますぐ必要なのはそのうちの一つか二つです。残りは、紙に書いて置いておくだけで十分です。","t":"doing"},{"s":"計画が途中で立ちゆかなくなったとしても、そこまでに分かったことは消えません。次を組むときの材料は、もう手もとにそろっています。","t":"doing"},{"s":"急な変更に、すぐ対応できない自分を責めなくて大丈夫です。まず「状況が変わった」と口にするだけでも、頭が切りかわる準備になります。","t":"doing"}],"care":["床に座って、体が支えられている感覚を味わう。","机に積んだものを、いったん平らに並べてみる。","部屋のなかで、長く使っているものにひとつ触れる。","毛布にくるまって、五分だけじっとしてみる。","肩書きをつけずに、自分の名前だけを紙に書く。","雨の音を小さく流して、あたたかい部屋で耳をすます。"]},"reversed":{"keywords":["ためこんだ緊張","内側のゆらぎ","立て直しの途中"],"messages":[{"s":"崩れないようにと、ずっと気を張りつづけているのかもしれません。支えつづけてきた腕を、そろそろ休ませてあげませんか。","t":"mind"},{"s":"歯をくいしばったり、肩が上がったままになっていませんか。体は、こらえている緊張を正直に映してくれます。","t":"body"},{"s":"ためこんだものは、小さなすきまから少しずつ逃がしていけば足ります。ひとりごとひとつ、ぐちひとつからでかまいません。","t":"mind"},{"s":"ひびに気づきながら、見ないふりで進んできたのかも。直すのは後でも、「気になっている」と認めるだけで軽くなることがあります。","t":"mind"},{"s":"平気なふりの内側で、心がゆれている日もあります。だれにも見せなくていいので、自分にだけは本当の気持ちを打ち明けてみても。","t":"mind"},{"s":"倒れそうな壁を、ひとりで押さえていなくていいのです。「手を貸して」のひとことを、自分に許してみませんか。","t":"people"},{"s":"大きなゆれのあとは、落ちついたように見えても疲れが残ります。片づけは後まわしにして、まず休むのが先でも大丈夫です。","t":"body"},{"s":"もう合わなくなった形を守りつづけるのは、骨が折れるものです。一段だけ下ろしてみると、立っているのが少し楽になるかもしれません。","t":"doing"},{"s":"「ずっと支えてきたんだね」と、自分をねぎらってみませんか。こらえてきた時間は、だれよりも自分が知っています。","t":"mind"},{"s":"積みあげたものがぎりぎりだと感じるなら、もう一段のせるのは待ってかまいません。新しい頼まれごとには「いまは難しい」と伝えていいのです。","t":"people"},{"s":"立て直しは、もとの高さを目指さなくていいのです。今日は石をひとつ置くだけ、それくらいの歩みで十分です。","t":"doing"},{"s":"ひびが入っても、今日まで立ちつづけてきた自分がいます。ほっとできる小さな楽しみを、今日の支えにしてもいいのです。","t":"mind"},{"s":"気を張っているあいだは、疲れの感覚そのものが止まっていることがあります。感じていないだけで、休みがいらないわけではないのです。","t":"body"},{"s":"全身で支えているなら、力を抜くのも一か所ずつでかまいません。手のひらからでも、おなかからでも、順番は自由です。","t":"body"},{"s":"横になっても力が抜けない夜は、重い毛布やクッションを体にのせてみる。上から支えられる感覚が、こわばりをほどいてくれるようです。","t":"body"},{"s":"自分がぐらついているときは、人の悩みを受けとめる余裕も小さくなっています。聞ききれないのは冷たさではなく、いまは手がふさがっているだけのことです。","t":"people"},{"s":"まわりに「大丈夫な人」と見られていると、崩れかけていることを言い出しにくいものです。その見え方を守るより、自分を守るほうを先にしても。","t":"people"},{"s":"立てなおしの途中の姿を、人に見られてもかまいません。工事中の建物を見て、だめな建物だと思う人はいないものです。","t":"people"},{"s":"予定を詰めて気をまぎらわせていると、ゆれに気づきにくくなります。今日の予定から一つ消して、ゆれに気づける余白をつくってみても。","t":"doing"},{"s":"崩れそうな部分を直すより先に、崩れても困らないものを外しておく。優先順位の決め方には、そんな順番もあります。","t":"doing"},{"s":"ひとりで全部を支える段取りそのものが、無理のある組み方だったのかも。工程をいくつかに切って日をまたぐだけでも、柱は一本ふえます。","t":"doing"}],"care":["ため息を、わざと大きく三回ついてみる。","いらない紙を一枚、くしゃくしゃに丸めてみる。","頼れそうな人の名前を、ひとりだけ思い浮かべる。","背中を壁にあずけて、力をぬいてもたれてみる。","両肩を耳まで上げて、すとんと落としてみる。","窓を少しあけて、こもった空気を外へ逃がす。"]}},{"id":17,"name":"星","upright":{"keywords":["希望","静かな回復","素のままの自分"],"messages":[{"s":"大きな揺れのあとに、静けさが戻ってきているのかもしれません。いまは、そのおだやかさを味わうだけで十分です。","t":"mind"},{"s":"張りつめていた体が、ようやくゆるみはじめている頃かもしれません。眠たい日は、体の言うとおりに、早めに横になってもかまいません。","t":"body"},{"s":"乾いた土に水がしみこむように、休息はゆっくり効いてきます。すぐに元気にならなくても大丈夫です。","t":"body"},{"s":"飾らない姿を見せられる人が、ひとりでもいれば心強いものです。取りつくろわずにいられる時間を大切にしてみませんか。","t":"people"},{"s":"遠くの星を目印にするように、方向だけ決めておけば足りる日もあります。細かい段取りは、あとからでも間に合います。","t":"doing"},{"s":"「あの大変な時期を、よくくぐりぬけたね」と、自分に声をかけてあげてもいいときです。","t":"mind"},{"s":"人に注ぐぶんと、自分に注ぐぶん、その両方があっていいのです。今日は自分のほうへ、少し多めに注いであげてもかまいません。","t":"people"},{"s":"ふと湧いてくる小さな願いは、心が元気を取り戻しつつあるしるしかもしれません。打ち消さずに、そっとながめてみてください。","t":"mind"},{"s":"身を守るためにまとっていたよろいを、少しだけゆるめてみてもいい頃合いです。素のままの自分にも、ちゃんと居場所があります。","t":"people"},{"s":"きれいだなと思えるものに、目がとまりやすくなっていませんか。その感覚を、今日のささやかな楽しみにしてもいいですね。","t":"mind"},{"s":"星の光は、長い時間をかけて届きます。願いごとに向かう歩みも、立ち止まりながらでかまわないのだと思います。","t":"doing"},{"s":"うまくいく保証がなくても、「なんとかなる」と思える感覚が、胸のどこかに残っていませんか。その小さな光を、信じてあげてもいいのです。","t":"mind"},{"s":"ひと口の水を、急がずにのんでみてください。小さな補給が、体を内側からしずかにうるおしてくれます。","t":"body"},{"s":"夜のすずしい空気を、胸いっぱいに吸ってみてもよさそうです。こわばっていた呼吸が、少し深くなるのを感じられるかもしれません。","t":"body"},{"s":"ぬるめのお湯や、やわらかな布の感触など、体がよろこぶ小さな心地よさを、今日はひとつ、ゆっくり味わってみませんか。","t":"body"},{"s":"弱さを見せても、関係がくずれるとは限りません。かざらない言葉で話すほうが、相手も肩の力をぬいて向きあってくれるものです。","t":"people"},{"s":"大勢で過ごすより、気の置けないひとりと静かに話す時間のほうが、いまは心にしみるかもしれません。つきあいの数は、少なくても大丈夫です。","t":"people"},{"s":"気乗りしない誘いは、理由をつくらずに「今回は見送ります」と伝えてもいいのです。正直な返事は、思うよりやわらかく届くものです。","t":"people"},{"s":"やりかけのことを、いちどに全部そろえなくても大丈夫です。今日は水がめの一杯ぶんだけ、ひとつの用事に注いでみませんか。","t":"doing"},{"s":"進みがおそく感じる作業も、水が土にしみこむように、見えないところで変化は続いています。手ごたえがなくても、今日の分はたしかに注がれています。","t":"doing"},{"s":"つらい時期を越えたあとは、前と同じ量をいきなり戻さなくてもいいのです。できることから少しずつ、手を広げていけば間に合います。","t":"doing"}],"care":["窓をあけて、夜空をしばらくながめる。","お気に入りのグラスに水を注ぎ、注ぐ音に耳をすます。","洗面器にお湯をはり、手をひたして温める。","小さな願いごとをひとつ、紙に書いてみる。","ベランダや玄関先で、夜風に少しあたる。","鉢植えや花瓶の花に、そっと水をあげる。"]},"reversed":{"keywords":["からの水がめ","かすむ希望","高すぎる理想"],"messages":[{"s":"希望が見えにくい夜は、目がまだ暗さに慣れていないのかもしれません。無理に探さず、ただ空を見上げているだけで十分です。","t":"mind"},{"s":"人に注いでばかりで、自分の水がめが空になっていませんか。体の重さは、補給どきというサインかも。","t":"body"},{"s":"何かに期待する元気が出ない日は、期待しないまま休んでもかまいません。前向きさは、休んだあとに戻ってくることもあります。","t":"mind"},{"s":"だれかの輝きがまぶしく感じるときは、少し目をそらしても大丈夫です。比べない時間が、心をうるおしてくれます。","t":"people"},{"s":"理想が高くなりすぎて、手が止まっているのかもしれません。今日は「ここまでできたら十分」の線を低めに引いてみませんか。","t":"doing"},{"s":"「どうせ無理」という声が聞こえるのは、それだけ疲れがたまっている合図とも受けとれます。その声には、今日は返事をしなくても大丈夫です。","t":"mind"},{"s":"頼まれると、つい自分のぶんまで差し出していないでしょうか。今日は「ここまで」と決めて、残りを自分のために取っておいてもいいのです。","t":"people"},{"s":"がっかりした気持ちは、それだけ大切に願っていた証です。無理に明るく塗りかえず、そのまま置いておいてかまいません。","t":"mind"},{"s":"「こうなっていたはず」という思い描きを、いったん手放してみるのもひとつです。いまの自分に合う願いは、もっと小さなものでいいのだと思います。","t":"mind"},{"s":"大きな楽しみを探す元気がない日は、のどをうるおす一杯の水のような、ささやかな心地よさがあれば十分です。","t":"mind"},{"s":"遠くばかり見ていると、足もとの一歩が見えにくくなります。今日できたことをひとつ数えるくらいが、ちょうどいいペースです。","t":"doing"},{"s":"信じる気持ちが弱くなる日があっても、それは自然なことです。信じられない自分のことも、責めずにいてあげてください。","t":"mind"},{"s":"何かを生み出さない一日が、あってもかまいません。横になって、体が自然にゆるんでいくのを、ただ待つだけでいいのです。","t":"body"},{"s":"夜ふかしして星を探すより、今夜は早めに目をとじるほうが、体には近道かもしれません。","t":"body"},{"s":"肩やこしの重さは、注ぎつづけてきた時間の長さなのかもしれません。壁や床に体をあずけて、支えてもらう感覚をたしかめてみてください。","t":"body"},{"s":"気力が出ないときは、心より先に体のほうをうたがってみるのもひとつです。靴下をはいて足先を温めるだけでも、体は受けとってくれています。","t":"body"},{"s":"元気のなさを、まわりの前で隠さなくても大丈夫です。光の弱い夜があるのは、星にとってもあたりまえのことです。","t":"people"},{"s":"ひとりで水をくみつづけるのは、だれでも疲れます。ほんの少しでも、だれかにくんでもらう側に回ってみるのはいかがでしょう。","t":"people"},{"s":"はげましの言葉さえ重たく感じる日は、人との距離をすこし広げてもかまいません。それは冷たさではなく、受けとる水がめがいま空に近いだけのことです。","t":"people"},{"s":"手が止まる日は、進め方がわるいのではなく、注ぐものが底をついているだけかもしれません。今日は進めるより、力をためることを予定に入れてみませんか。","t":"doing"},{"s":"ずっと持ちつづけてきた計画のなかに、もう自分には合わなくなったものはないでしょうか。ひとつ下ろすだけで、残りに注げる力が戻ってくることがあります。","t":"doing"},{"s":"先の見えない作業は、終わりを決めずに進めるより、「今日は三十分だけ」と時間で区切ってみるのもひとつの方法です。","t":"doing"}],"care":["手にクリームをぬり、乾いたところをいたわる。","蛇口の水に手をあて、流れる感触を味わう。","今日ほっとできた瞬間をひとつ、メモに書きとめる。","人のための用事をひとつ、明日にまわす。","今日の目標を、半分の大きさに言いなおしてみる。","雲のすきまや夜空の明るい点をひとつ探す。"]}},{"id":18,"name":"月","upright":{"keywords":["ゆらぐ心","あいまいさ","直感"],"messages":[{"s":"はっきりしない不安が、胸のあたりに漂っているのかもしれません。正体がわからないままでも、いまは大丈夫です。","t":"mind"},{"s":"夜になるほど考えごとがふくらむのは、体が疲れているサインかも。暗い時間の考えは、少し割り引いて受けとるくらいでちょうどいいのです。","t":"body"},{"s":"夢をよく見る夜がつづいていませんか。心が整理をしている最中だと思って、昼間に少し休みを足してあげてもいいですね。","t":"body"},{"s":"相手の気持ちを想像しすぎて、疲れていないでしょうか。見えない部分は、わからないままにしておいてもかまいません。","t":"people"},{"s":"先が見えにくいときは、大きな決断を急がなくても大丈夫です。月あかりで足もとが見えるぶんだけ、進めば足ります。","t":"doing"},{"s":"こわがる自分に気づいたら、「こわいよね」とうなずくだけでかまいません。こわがる気持ちは、身を守ろうとする大切なはたらきです。","t":"mind"},{"s":"うわさや人の機嫌に、心がざわつきやすい時期かもしれません。確かでない情報からは、少し離れてみませんか。","t":"people"},{"s":"理由のわからない涙やもやもやは、言葉になる前の気持ちです。名前をつけずに、ただ「あるなあ」とながめるだけで十分です。","t":"mind"},{"s":"白黒つけたい気持ちを、今夜だけ横に置いてみてもいいかもしれません。あいまいなままでいられるのも、ひとつの力です。","t":"mind"},{"s":"空想や、ふとした思いつきが豊かになるときでもあります。意味を求めずに、想像の世界で遊んでみてはいかがでしょう。","t":"mind"},{"s":"月が満ち欠けするように、気分に波があるのは自然なことです。調子の出ない日は、細い月の日なのだと思ってみてください。","t":"mind"},{"s":"はっきりした理由がなくても、「いまはやめておく」と感じたなら、それで十分な理由です。自分の感じ方を、うたがわなくて大丈夫です。","t":"mind"},{"s":"体の感覚がいつもより敏感になっている夜かもしれません。音やあかりを少し落として、おだやかな暗さに体をならしてあげるのもいいですね。","t":"body"},{"s":"夜中にふと目がさめても、時計を見なくてかまいません。いま何時かを数えないほうが、体はまた眠りのほうへ戻っていきやすいようです。","t":"body"},{"s":"原因のはっきりしない体のだるさは、無理に理由を探さなくてもよさそうです。体の声のほうを信じて、動く量をひかえめにしてみませんか。","t":"body"},{"s":"人からどう見えているかが気になって、自分の輪郭があいまいになる日もあります。だれにも見られていない時間を、少し長めにとってみるのもよさそうです。","t":"people"},{"s":"夜道をひとりで歩くような心細さがあるなら、短いひとことをだれかに送ってみても。返事がすぐ来なくても、送ったこと自体が月あかりがわりになります。","t":"people"},{"s":"人の輪のなかにいても、どこか遠く感じる夜は、内側を守ろうとしているしるしかもしれません。無理に近づかなくても、つながりは消えません。","t":"people"},{"s":"予定どおりに進まない日は、計画がまちがっていたのではなく、見えない霧の日だっただけかもしれません。今日は進み具合を数えないでおくのもひとつです。","t":"doing"},{"s":"はっきりした理由はないのに、気になりつづけている用事はありませんか。その引っかかりは見落としを知らせる勘のこともあるので、少しながめなおしてみても。","t":"doing"},{"s":"「なんとなく気が進まない」用事は、順番を後ろにまわしてかまいません。並びを入れかえるだけで、手が動きやすくなることがあります。","t":"doing"},{"s":"いくつもの予定を同時に見ていると、月あかりの下では全部がぼやけて見えます。今日は一本の道だけを選んで、ほかは夜が明けてから考えてもいいのです。","t":"doing"}],"care":["カーテンをあけて、月の形をたしかめる。","ゆうべ見た夢を、覚えているだけメモする。","寝る前にあかりを落とし、うす暗さに慣れる。","気がかりを紙に書き、引き出しにしまう。","水の音や波の音を、目をとじて聴く。","毛布にくるまって、夜の静けさに身をあずける。"]},"reversed":{"keywords":["晴れていく霧","ふくらむ想像","抑えた気持ち"],"messages":[{"s":"もやもやの正体が、少しずつ見えはじめているのかもしれません。わかった分だけ、ほっとしていいときです。","t":"mind"},{"s":"見えないものに目をこらしつづけて、体までこわばっていないでしょうか。肩やあごの力を、気づいたときにふっとぬくだけで十分です。","t":"body"},{"s":"考えても答えが出ないことは、朝の光の中で見直すと小さく見えることがあります。夜のあいだは、考えるより眠るほうを先にしてかまいません。","t":"body"},{"s":"頭のなかで想像をふくらませるより、相手にそっと尋ねてみるほうが楽な場合もあります。確かめることは、相手を疑うこととはちがいます。","t":"people"},{"s":"不安から、やることを増やしすぎていないでしょうか。「念のため」の作業をひとつ減らしても、案外困らないものです。","t":"doing"},{"s":"「気にしすぎだよ」と自分を叱るかわりに、「それだけ心配だったんだね」と声をかけてあげてください。","t":"mind"},{"s":"人の不安まで引き受けて、自分のもののように感じていませんか。ここから先は相手の気持ち、と線を引いても大丈夫です。","t":"people"},{"s":"胸の奥にしまいこんだ気持ちが、外に出たがっているのかもしれません。少しだけ、ふたをゆるめてみてもよさそうです。","t":"mind"},{"s":"「きっとこう思われている」という思いこみを、ひとつ手放してみませんか。事実と想像を分けるだけで、心が軽くなることがあります。","t":"people"},{"s":"心配に使っていた時間が、少し空いてくる頃かもしれません。その余白は、好きなことにあててもいいのです。","t":"mind"},{"s":"霧は一度に晴れるのではなく、ゆっくり薄くなっていくものです。すっきりしない日がまじるのも、途中ならではのことです。","t":"mind"},{"s":"迷いながらも、ここまで歩いてきた足どりがあります。暗い道を抜けてきた自分の感覚を、頼りにしていいのだと思います。","t":"mind"},{"s":"夜のあいだ縮こまっていた体は、朝の光を浴びるとほどけやすくなります。カーテンをあけて、手足をゆっくり広げるところから一日をはじめてみませんか。","t":"body"},{"s":"心が少し落ち着いても、体の疲れはあとから追いついてくることがあります。気持ちより先に、体のほうを横にしてあげてください。","t":"body"},{"s":"心配ごとを追いかけていたあいだ、浅くなっていた呼吸に気づいてみてください。息をゆっくり吐くたびに、体の中のもやも少しずつ薄れていきます。","t":"body"},{"s":"のみこんできた本音を、いちばん小さなものから相手に伝えてみるのはいかがでしょう。言葉にした分だけ、胸のつかえは軽くなるものです。","t":"people"},{"s":"顔色をうかがう時間が減ると、かえって心細くなることもあります。それは手放したからこそできた静けさで、こわがらなくていい変化です。","t":"people"},{"s":"見通しが立ってきたからといって、いっきに予定を埋めなくても大丈夫です。晴れた直後の道は、ゆっくり歩くほうが足もとがたしかです。","t":"doing"},{"s":"はっきり見えてきたことから、順番に手をつけていけば足ります。まだ霧の中にあるものは、見えるようになってから並べても遅くありません。","t":"doing"},{"s":"「たぶんこうだろう」で進めてきたことを、ひとつ確かめてから手をつけてみませんか。事実がひとつ増えるだけで、作業の迷いはずいぶん減ります。","t":"doing"},{"s":"気がかりに持っていかれていた集中が、少し戻ってきているかもしれません。その力は、気になっていた小さな用事ひとつに使ってみるのもよさそうです。","t":"doing"}],"care":["朝いちばんに、窓から空の色を見てみる。","心配ごとを事実と想像に分けて書いてみる。","信頼できる人に、ひとことだけ近況を送る。","寝る前の検索をやめて、画面を伏せておく。","顔をぬるま湯で洗い、目もとをさっぱりさせる。","しまいこんだ本音を、ひとりごとで言ってみる。"]}},{"id":19,"name":"太陽","upright":{"keywords":["よろこび","のびやかさ","素直な心"],"messages":[{"s":"心に日がさしているような、明るさを感じられるときかもしれません。理由を探さずに、そのまま受けとっていいのです。","t":"mind"},{"s":"体の中に、動きたい気持ちが戻ってきていませんか。その元気を、用事だけでなく自分の楽しみにも回してあげてはいかがでしょう。","t":"body"},{"s":"調子のいい日ほど、つい予定を詰めこみがちです。ひなたぼっこのような、何もしない時間を残しておくのもいいですね。","t":"doing"},{"s":"うれしいことを、だれかと分けあいたくなる日もあります。気をつかわずに笑える相手と、短い時間を過ごすのもすてきです。","t":"people"},{"s":"むずかしく考えず、「やってみたい」を基準に選んでみてもいいかもしれません。楽しさは、思っている以上に力になります。","t":"doing"},{"s":"うまくいったことを、「たまたま」で片づけなくて大丈夫です。「よくやったね」と、素直に自分をほめてあげてください。","t":"mind"},{"s":"明るくいられるのは、安心できる場所があってこそです。自分が自分らしくいられる環境を、遠慮なく選んでいいのだと思います。","t":"people"},{"s":"うれしい、楽しいという気持ちを、大人だからと控えめにしなくても大丈夫です。子どものように、そのまま顔に出してもかまいません。","t":"mind"},{"s":"「大人らしくしていなきゃ」という気負いを、今日は少し脱いでみてもよさそうです。何も背負わない身軽さも、ときには心地よいものです。","t":"mind"},{"s":"好きなことに夢中になる時間は、何よりの栄養です。日がくれるまで遊ぶような気持ちで、ただ楽しんでかまいません。","t":"mind"},{"s":"太陽は毎日、同じ速さでのぼります。勢いのある日も、自分の歩幅のままで十分です。","t":"doing"},{"s":"いまの自分を、そのまま好きだと思える瞬間があるかもしれません。その感覚は、うぬぼれではなく、大切にしていい土台です。","t":"mind"},{"s":"朝のあかるさを体に通すように、起きぬけに大きくのびをしてみませんか。体がすっと目をさます感覚を、ゆっくり味わってみてください。","t":"body"},{"s":"よく動いた日の夜は、眠りも深くなりやすいものです。日が沈んだあとは、何かを足さずに、そのまま眠りにゆだねてしまってかまいません。","t":"body"},{"s":"日のあたる場所に出て、背中をあたためる数分をとってみませんか。背中がぬくもると、知らずに入っていた力が、すっとぬけていくことがあります。","t":"body"},{"s":"食べることや眠ることが、素直においしく心地よく感じられるときは、体が元気を受けとっている証です。その感覚に、安心して身をまかせていて大丈夫です。","t":"body"},{"s":"人からほめられたら、否定せずに「ありがとう」で受けとっていいのです。日の光を浴びるように、そのまま身にしみこませても大丈夫です。","t":"people"},{"s":"明るい場所では、人に頼むことも少し軽やかにできるものです。「手伝ってもらえますか」と、かまえずに声をかけてみませんか。","t":"people"},{"s":"気のおけない相手と、くだらないことで笑う時間はとれそうですか。意味のない笑いは、人とのあいだをいちばん早くあたためてくれます。","t":"people"},{"s":"気持ちが前を向いている日は、気になっていた用事に手をつけやすいときでもあります。ひとつ終えたら日なたで休むくらいの区切りをつけてもよさそうです。","t":"doing"},{"s":"細かい段取りを組まなくても、「明るいうちに、ひとつだけ」というくらいの決め方で十分です。夕方になったら、残りは明日の自分にわたしてもいいのです。","t":"doing"}],"care":["窓辺や外で、日の光を背中にあびる。","鼻歌をうたいながら、身じたくをする。","子どもの頃に好きだった遊びを、ひとつ書き出す。","今日うれしかったことを、声に出して言う。","家にある黄色やオレンジのものを、目に入る場所に置く。","クッションやタオルを、日なたに干してみる。"]},"reversed":{"keywords":["かげる明るさ","から元気","喜びへの遠慮"],"messages":[{"s":"明るい気分になりきれない日があっても、太陽がなくなったわけではありません。雲の向こうで、変わらず照っています。","t":"mind"},{"s":"元気にふるまったあと、どっと疲れが出ていませんか。外に向けて使った力のぶん、静かにためなおす時間があってもいいのです。","t":"body"},{"s":"日ざしが強すぎるときは、木かげに入るのが自然です。楽しい予定であっても、休みたければ休んでかまいません。","t":"doing"},{"s":"場を明るくする役を、いつも引き受けていないでしょうか。今日は笑顔をお休みして、静かな顔のままでいても大丈夫です。","t":"people"},{"s":"期待にこたえようと、いつも全力で照らしつづけているのかもしれません。うす日くらいのやわらかな明るさでも、気持ちは十分に伝わります。","t":"people"},{"s":"「元気じゃなくてもいいよ」と、自分に言ってあげてください。明るくない日の自分も、同じように大切な自分です。","t":"mind"},{"s":"にぎやかな集まりのなかで、自分だけ温度が低くても大丈夫です。無理にはしゃがず、早めに席を立つのもひとつの選び方です。","t":"people"},{"s":"うれしいはずなのに喜べない、そんな日があってもおかしくありません。心が追いつくまで、時間をあげてもいいですね。","t":"mind"},{"s":"「いつも前向きでいなくては」という思いを、そっと下ろしてみてもいいかもしれません。曇りの日には、曇りの日のやすらぎがあります。","t":"mind"},{"s":"楽しむことを、「自分なんかが」と遠慮していませんか。小さな「好き」をひとつ、今日の自分に贈ってみてもいいのです。","t":"mind"},{"s":"勢いがつくと、止まりどきがわからなくなることがあります。少し速度を落としても、積み上げたものは消えません。","t":"doing"},{"s":"自信がゆらぐ日は、光が内側に向いているのかもしれません。外を照らすのはひと休みにして、静かに自分を温める時間にしてみてはいかがでしょう。","t":"mind"},{"s":"明るくふるまおうと声を張った日は、のどや胸のあたりまでくたびれています。ひとりになったら、声を出さない時間をしばらくあげてみませんか。","t":"body"},{"s":"日ざしに当たりすぎた日のように、体がほてって重たく感じることはありませんか。涼しい部屋で体をのばし、熱がさめていくのを待つだけでも十分です。","t":"body"},{"s":"気力がわかない日は、体のほうが先に「休みたい」と言っているのかもしれません。眠くなったら、昼間でも少し目をとじてかまいません。","t":"body"},{"s":"日の光がきつく感じる日は、体が静かな暗さをほしがっていることもあります。今夜はいつもより早く横になって、夜を長めにあげてみてください。","t":"body"},{"s":"うれしいことがあったとき、「自慢になるかも」と話すのをためらっていませんか。小さな喜びを分けあうことは、相手の光を奪うことではありません。","t":"people"},{"s":"まぶしく見える人とくらべて、自分がかげって見える日もあります。相手にも曇りの日はあるもので、見えている一面だけで自分を測らなくてもよさそうです。","t":"people"},{"s":"やる気が出ない日に、無理に予定をこなそうとしなくても大丈夫です。空がかげる日は、いちばん軽い用事だけで一日を終えるやり方もあります。","t":"doing"},{"s":"「明るい顔で全部こなす」を、今日の目標から外してみるのはいかがでしょう。半分で止めた一日も、ちゃんと一日として数えていいのだと思います。","t":"doing"},{"s":"明るい日にたてた計画は、少し大きめにできているものです。くもりの日の自分に合わせて量を減らして計りなおしても、約束を破ったことにはなりません。","t":"doing"}],"care":["カーテンごしのやわらかい光の中で座る。","鏡の前で笑顔をほどき、顔の力をぬいてみる。","ほおに温かいタオルをあてて目をとじる。","「今日は曇りの日」と手帳にひとこと書く。","楽しかった日の写真を、一枚だけながめる。","手のひらをこすって温め、胸にそっとあてる。"]}},{"id":20,"name":"審判","upright":{"keywords":["目覚め","ゆるし","ふたたび始める"],"messages":[{"s":"心の奥で、何かが「そろそろ」と呼びかけているのかもしれません。その声を、今日は静かに聞いてみるだけで十分です。","t":"mind"},{"s":"長く休んでいた体は、目がさめてもすぐには動きだせないものです。のびをひとつするところからで、ちょうどいいのです。","t":"body"},{"s":"これまでの休みは、むだではなかったのだと思います。休んでいたあいだにも、内側では準備が少しずつ進んでいたのかもしれません。","t":"mind"},{"s":"しばらく離れていた人や場所が、ふと心に浮かぶことはないでしょうか。もう一度つながるかどうかは、自分の気持ちで決めてかまいません。","t":"people"},{"s":"途中でやめたことや、あきらめたことが気になるなら、それは再開の合図かも。ほんの少しだけ触れてみてもいいですね。","t":"doing"},{"s":"過去の自分に、「あのときは、あれが精いっぱいだったね」と言ってあげてください。ゆるすことで、ふっと力がぬけることがあります。","t":"mind"},{"s":"まわりが急かす声より、自分の内側から聞こえる声を先にしてみませんか。いつ動きだすかは、人に決めてもらわなくて大丈夫です。","t":"people"},{"s":"昔の出来事がよみがえって、胸がざわつく日もあります。それは、気持ちに区切りをつける準備ができたしるしとも読めます。","t":"mind"},{"s":"古い後悔や、「あのとき、ああしていれば」という思いを、そろそろ下ろしてもいい頃です。もう十分に抱えてきました。","t":"mind"},{"s":"「本当はこれが好きだった」という気持ちを、思い出していませんか。しまっていた楽しみを、もう一度取り出してみるのもすてきです。","t":"mind"},{"s":"変わりたい気持ちがわいてきても、一日ですっかり変わらなくてかまいません。ひとつずつ、たしかめるような速さで間に合います。","t":"doing"},{"s":"いまの自分なら、前とは違う選び方ができる。そんな手ごたえがあるなら、その感覚を信じてあげてもいいと思います。","t":"mind"},{"s":"目ざめの合図は、心より先に体にあらわれることがあります。朝、自然と目がさめる日がふえてきたなら、体の準備が整ってきたしるしかもしれません。","t":"body"},{"s":"深く息を吸って、胸をふくらませてみてください。ラッパの音にこたえるように、体の奥に空気が通っていく感じを、ゆっくり味わってみませんか。","t":"body"},{"s":"体が重く感じる朝も、まずは足の裏を床につけて、立っている感覚をたしかめるだけで十分です。動きだす前の、その一瞬も目ざめのうちです。","t":"body"},{"s":"「あれが食べたい」「体を動かしたい」といった小さな欲が、ふと戻ってくることはありませんか。体からの「もう一度」の声も、ちゃんと聞いてあげていいのです。","t":"body"},{"s":"だれかとのあいだのわだかまりを、いまなら手放せそうだと感じていませんか。ゆるすことは、相手のためというより、自分の肩を軽くするためでもあります。","t":"people"},{"s":"ふたたび歩きだすとき、ひとりで立ち上がらなくてもかまいません。「また、はじめてみようかな」と口に出すだけで、聞いてくれる人の存在が支えになります。","t":"people"},{"s":"むかし助けてくれた人に、いまさらと思わず「ありがとう」を伝えてみるのもいいものです。時間がたってからの言葉も、おそくはありません。","t":"people"},{"s":"やることが並んでいるときは、心から呼ばれていると感じるものを先頭に置いてみてはいかがでしょう。義務より呼びかけのほうを、今日は優先してもよさそうです。","t":"doing"},{"s":"再開するものを選ぶときは、手放すものも同時に決めると、手が軽くなります。「これはもう終わり」と宣言することも、目ざめのひとつの形です。","t":"doing"},{"s":"ひさしぶりに取りかかることは、前のやり方をそのままなぞらなくてもかまいません。いまの自分に合うように、手順を組みなおすところからでもいいですね。","t":"doing"}],"care":["目覚ましの音を、好きな音色に変えてみる。","昔の自分に、ねぎらいのひとことを書く。","両腕を大きくひらいて、胸をひろげてみる。","しまってあった好きなものを取り出してながめる。","読みかけの本を、しおりのところからひらいてみる。","起きあがったら、窓をあけて空気を入れかえる。"]},"reversed":{"keywords":["自分を裁く声","過去のとらわれ","決めかねる心"],"messages":[{"s":"心の中で、自分を裁く声が大きくなっていませんか。その声は少しきびしすぎるのかもしれません。","t":"mind"},{"s":"呼びかけに応えられないのは、怠けではなく、まだ休みが足りていないサインかも。起きあがる力は、休んだ先でたまっていきます。","t":"body"},{"s":"反省会を頭の中でくり返していると、休んでいても休まりません。今夜は「ここで閉会」と、区切りをつけてしまってもいいですね。","t":"mind"},{"s":"だれかをゆるせない気持ちがあるなら、無理にゆるさなくても大丈夫です。まずは距離をとって、自分の心を守るほうを先にしませんか。","t":"people"},{"s":"決めきれずにいることがあっても、今日答えを出さなくてかまいません。先のばしにも、心を整えるという役目があります。","t":"doing"},{"s":"責める言葉が浮かんだら、親しい友人になら何と言うかを思い浮かべてみてください。その言葉は、自分にもかけていいものです。","t":"mind"},{"s":"人からの評価や何気ないひとことを、判決のように受けとっていないでしょうか。それはひとつの意見で、自分の値うちとは別のものです。","t":"people"},{"s":"後悔や恥ずかしさが何度も浮かぶのは、それだけ真剣だったからです。追い払わずに、「まだ痛むんだね」と認めるだけで十分です。","t":"mind"},{"s":"ずっと前に自分にくだした「だめだった」という判定を、取り下げてみてはいかがでしょう。いまの自分まで、その判定を背負わなくてかまいません。","t":"mind"},{"s":"「まだ楽しむ資格がない」と、喜びを先送りにしていませんか。何かを成しとげなくても、心地よさを受けとっていいのです。","t":"mind"},{"s":"変わりたいのに動けない日は、まだその時ではないだけかもしれません。合図がはっきり聞こえてくるまで、待つのもひとつのやり方です。","t":"doing"},{"s":"過去に間違えたからといって、これからの判断まで疑わなくて大丈夫です。経験したぶんだけ、見る目は育っています。","t":"mind"},{"s":"きびしい声が頭の中で鳴りつづけていると、体は身がまえたままになります。両手を胸にあてて、ぬくもりをたしかめるだけでも、体は守られる側に戻ってきます。","t":"body"},{"s":"起きあがれない朝は、そんな自分を責めるより、布団のあたたかさをもう少し味わってかまいません。体がほしがっている休みは、たっぷりあげて大丈夫です。","t":"body"},{"s":"頭の中がさわがしい夜は、考えではなく体のほうを静めてみるのもひとつです。手首をお湯にひたして、ぬくもりが腕に上がってくるのをながめてみてください。","t":"body"},{"s":"むかしのことで胸が重くなるとき、体もいっしょに縮んでいることがあります。いすや床に触れている感触をたしかめて、いまここにいる体に戻ってきてください。","t":"body"},{"s":"まわりがもう動きだしているように見えても、自分の番がまだ来ていないだけかもしれません。人の進み具合は、自分を裁く材料にしなくて大丈夫です。","t":"people"},{"s":"自分を裁いているときほど、人に助けを求めにくくなるものです。「こんなことで」と思うことこそ、だれかに話すと、思いのほか軽くなることがあります。","t":"people"},{"s":"自分へのきびしい言葉のなかに、むかしだれかに言われたひとことが、まじっていないでしょうか。それはいまの自分のものではなく、相手に返してしまいませんか。","t":"people"},{"s":"やり直したいことがあっても、過去の失敗をぜんぶ取り返す計画は立てなくて間に合います。いまの自分にできる形でひとつ手をつければ、立派な再開です。","t":"doing"},{"s":"「あのとき終わらせられなかったこと」を、いまも抱えていませんか。やり直せるものと終わったものを分けてみると、手に残るものは案外少ないものです。","t":"doing"},{"s":"決めなければと思うほど、かえって手が止まることがあります。今日の予定から「決める」を外して、「材料をならべてながめる」だけにしてみるのもひとつです。","t":"doing"}],"care":["できなかったことの横に、できたことをひとつ書く。","「今日の反省はここまで」と声に出して言う。","耳をふさいで、自分の呼吸の音だけを聴く。","通知の音を切って、静かな五分をつくる。","決めかねていることに「保留」の付箋をはる。","横になって、しばらく起きあがらずに過ごす。"]}},{"id":21,"name":"世界","upright":{"keywords":["ひと区切り","満ち足りる","まるごとの自分"],"messages":[{"s":"ひとつの流れが、きれいに輪を閉じようとしているのかもしれません。「ここまで来た」という実感を、ゆっくり味わっていいときです。","t":"mind"},{"s":"やりとげたあとの体には、思った以上の疲れがたまっているものです。達成感といっしょに、体もねぎらってあげませんか。","t":"body"},{"s":"次へ向かう前に、何もしない余白があってもかまいません。ゴールのあとの休みは、ごほうびではなく、道のりの大切な一部です。","t":"doing"},{"s":"ここまで来るあいだ、見守ってくれた人はいるでしょうか。その人の顔をひとり思い浮かべるだけで、心があたたまることもあります。","t":"people"},{"s":"「まだ足りない」と付け足したくなったら、いったん手を止めてみませんか。いまある形に、「できあがり」のしるしをつけてみるのもひとつです。","t":"doing"},{"s":"「よくここまで歩いてきたね」と、自分に花輪をかけるような気持ちで声をかけてあげてください。","t":"mind"},{"s":"輪の内側は、自分が心地よくいられる場所です。そこに何を入れて何を入れないかは、自分で選んでいいのです。","t":"people"},{"s":"うれしさの中に、少しさみしさがまじることもあります。終わりにともなうどちらの気持ちも、そのまま抱えていて大丈夫です。","t":"mind"},{"s":"ひとつの役目を終えたものには、「ありがとう」と言って手を離してもいいかもしれません。空いた手は、しばらく空けたままでもよさそうです。","t":"doing"},{"s":"踊るように、体が自然に動きたくなる瞬間はありませんか。うまくやろうとせず、ただ心地よさを楽しむ時間をもってみてはいかがでしょう。","t":"body"},{"s":"しめくくりの時間を、急いで通りすぎなくても大丈夫です。ひとつずつ見届けるくらいの速さが、いまには合っていそうです。","t":"doing"},{"s":"得意なところも苦手なところも、ぜんぶ合わせていまの自分です。欠けているように見える部分もふくめて、ひとつの輪をつくっています。","t":"mind"},{"s":"一周まわってきた自分を、心が祝いたがっているのかもしれません。その喜びを、大げさだと打ち消さずに、そのまま感じていてかまいません。","t":"mind"},{"s":"歩きつづけてきた足を、今日はゆっくり休ませる番です。靴をぬいだあとの足の指をひろげたり閉じたりして、長い道のりをねぎらってあげてはいかがでしょう。","t":"body"},{"s":"ひと山こえると、張っていた気がゆるみ、眠気がどっと来ることがあります。それは体がようやく安心できた合図なので、眠れるときに眠ってしまってよさそうです。","t":"body"},{"s":"ひとつ終えた日の夜は、湯ぶねのぬくもりに、体をまるごとあずけてみませんか。輪の中にすっぽりおさまるような安心を、体で味わうひとときです。","t":"body"},{"s":"区切りを迎えたことを、だれかに話してみたくなったら、遠慮せずに伝えてかまいません。「終わったよ」のひとことは、聞く人にもあたたかく届きます。","t":"people"},{"s":"ほかの人がどこまで進んでいるかは、自分の輪の大きさとは関係のない話です。人の完成と自分の完成は、形も時期も別々でいいのだと思います。","t":"people"},{"s":"「次はどうするの」と聞かれても、すぐに答えを用意しなくてかまいません。区切りのあとの空白は、人に見せるためではなく、自分のためのものです。","t":"people"},{"s":"終わったことをひとつずつ「完了」とながめなおす時間を、予定に入れてみませんか。ふり返るうちに、もち越すものと置いていくものが、自然と分かれていきます。","t":"doing"}],"care":["最近やりとげたことを三つ、紙に書き出す。","好きな曲にあわせて、体をゆらゆら揺らす。","世界地図や風景の写真を、のんびりながめる。","両腕で大きな輪をつくり、ゆっくりおろしてみる。","使い終えたものに「ありがとう」と声をかける。","カレンダーの今日に、花丸をひとつ描く。"]},"reversed":{"keywords":["あと一歩","未完のまま","完璧を求める"],"messages":[{"s":"あと少しのところで、気持ちが止まっているのかもしれません。終わりが見えるからこそ、足が重くなることもあります。","t":"mind"},{"s":"最後のひと息が出ないのは、ここまでに力を使ってきたからです。重たい手足を、まずはゆっくりのばしてあげるだけで十分です。","t":"body"},{"s":"「終わってから休もう」と、休みを先に送りつづけていませんか。区切りを待たずに、途中で腰をおろしてもいいのです。","t":"body"},{"s":"仕上げまで自分の手だけでやろうと、抱えこんでいないでしょうか。最後のひと押しだけ、だれかの手を借りてみるのもひとつの方法です。","t":"people"},{"s":"完璧な形を待っていると、輪はなかなか閉じないものです。すこし粗いままでも、「いったん完成」と呼んでみてもいいかもしれません。","t":"doing"},{"s":"未完成のものを前にしたら、「ここまで進んだね」と自分に言ってみるだけで十分です。途中であることは、それだけ進んできたということでもあります。","t":"mind"},{"s":"終わったはずのことに、まだ関わりつづけて疲れていませんか。「ここからは手を離す」と決めるのも、しめくくり方のひとつです。","t":"doing"},{"s":"やりとげたのに、どこか物足りなさが残ることもあります。その空白を急いで埋めようとせず、空白のままながめてみてはいかがでしょう。","t":"mind"},{"s":"閉じられないままの輪は、無理に閉じなくても大丈夫です。未完のまま置いておくことを、自分に許してあげてもいいですね。","t":"doing"},{"s":"ゴールに着かなくても、途中の景色は味わっていいのだと思います。寄り道のなかにも、よろこびはちゃんと見つかるものです。","t":"mind"},{"s":"同じところをぐるぐる回っている気がしても、少しずつ違う場所を通っているのかもしれません。遠回りに見える日も、急いで近道を探さなくて大丈夫です。","t":"doing"},{"s":"足りないところに目が向きやすいときは、すでにそろっているものを数えてみませんか。思うより多くのものを、もう手にしていることに気づけそうです。","t":"mind"},{"s":"あと少し、と気を張りつづけていると、体はゴール前で息を止めたままになります。いったん深く息を吐いて、肩の位置を下げてあげてもいいですね。","t":"body"},{"s":"やりかけのものが目に入る場所にあると、体まで休みきれないことがあります。寝る前だけでも、視界から外して、体に「今日はおしまい」と知らせてみませんか。","t":"body"},{"s":"完成が近づくほど、座りっぱなしや同じ姿勢がつづきがちです。立ち上がってひとまわり歩くだけでも、固まった体にめぐりが戻ってきます。","t":"body"},{"s":"「ひとりでやりきった」と見られたい気持ちが、最後の一歩を重くしていることもあります。人の目より、自分が楽に終えられる形を選んでもいいのだと思います。","t":"people"},{"s":"手伝ってもらった仕上げも、自分の成果として受けとって大丈夫です。だれかの手が入った輪も、まるごと自分の輪です。","t":"people"},{"s":"うまく終われない自分を、人に見せたくなくてこもっていませんか。未完のままでも「いまこんな感じで」と話せる相手がいると、輪は閉じやすくなります。","t":"people"},{"s":"新しい頼まれごとが来ても、いまのものが終わるまで「少し待ってください」と言ってもいいのです。ひとつずつ閉じていくほうが、お互いにとって楽なものです。","t":"people"},{"s":"残りを「全部」ではなく「次のひとつ」に言いかえてみませんか。終わりまでの距離を測るより、手もとのひとつに目を戻すほうが、足は動きやすくなります。","t":"doing"}],"care":["やりかけのものを、箱やかごにまとめておく。","飲みかけのお茶を、最後のひと口まで味わう。","使っていた道具を元の場所に戻して終える。","残りの作業を、明日の自分あてにメモする。","円をひとつ描いて、好きな色でぬってみる。","頼めそうなことをひとつ選び、紙に書き出す。"]}}]}</script>
+<script>
+(() => {
+  'use strict';
+
+  // [番号, 日本語名, 英語名, ローマ数字, 仮の面の色相]
+  const CARDS = [
+    [0, '愚者', 'The Fool', '0', 48],
+    [1, '魔術師', 'The Magician', 'I', 8],
+    [2, '女教皇', 'The High Priestess', 'II', 222],
+    [3, '女帝', 'The Empress', 'III', 120],
+    [4, '皇帝', 'The Emperor', 'IV', 0],
+    [5, '教皇', 'The Hierophant', 'V', 30],
+    [6, '恋人', 'The Lovers', 'VI', 338],
+    [7, '戦車', 'The Chariot', 'VII', 205],
+    [8, '力', 'Strength', 'VIII', 38],
+    [9, '隠者', 'The Hermit', 'IX', 250],
+    [10, '運命の輪', 'Wheel of Fortune', 'X', 275],
+    [11, '正義', 'Justice', 'XI', 162],
+    [12, '吊るされた男', 'The Hanged Man', 'XII', 188],
+    [13, '死神', 'Death', 'XIII', 262],
+    [14, '節制', 'Temperance', 'XIV', 176],
+    [15, '悪魔', 'The Devil', 'XV', 300],
+    [16, '塔', 'The Tower', 'XVI', 18],
+    [17, '星', 'The Star', 'XVII', 212],
+    [18, '月', 'The Moon', 'XVIII', 236],
+    [19, '太陽', 'The Sun', 'XIX', 42],
+    [20, '審判', 'Judgement', 'XX', 196],
+    [21, '世界', 'The World', 'XXI', 150],
+  ];
+
+  // 絵柄のあるカード。images/ に 2桁番号.webp を置いて build.py を実行すると、ここに入る。
+  const CARD_IMAGES = {"0": "images/00.webp", "1": "images/01.webp", "2": "images/02.webp", "3": "images/03.webp", "4": "images/04.webp", "5": "images/05.webp", "6": "images/06.webp", "7": "images/07.webp", "8": "images/08.webp", "9": "images/09.webp", "10": "images/10.webp", "11": "images/11.webp", "12": "images/12.webp", "13": "images/13.webp", "14": "images/14.webp", "15": "images/15.webp", "16": "images/16.webp", "17": "images/17.webp", "18": "images/18.webp", "19": "images/19.webp", "20": "images/20.webp", "21": "images/21.webp"};
+
+  const THEMES = { any: 'おまかせ', mind: 'こころ', body: 'からだ', people: '人とのあいだ', doing: 'やること' };
+  const SPREADS = {
+    std: { tag: '', pos: ['いまのわたし', 'いたわりたいところ', 'これからのヒント'] },
+    am: { tag: '朝の3枚', pos: ['今日のわたし', '気にかけてあげたいこと', '今日のお守り'] },
+    pm: { tag: '夜の3枚', pos: ['今日がんばったこと', '手放していいこと', '明日のわたしへ'] },
+  };
+  const REV_ONE_IN = { half: 2, few: 4, none: 0 }; // 逆位置は「何回に1回」か。0 は出さない
+  const HINT_IDLE = { d: '今日の1枚を引きます。山札に触れてください。', 1: '山札に触れると、はじまります。', 3: '山札に触れると、はじまります。' };
+  const HINT_DEALT = 'カードに触れて、めくってください。';
+  const SYNC_TEXT = {
+    off: '記録とひとことは、この端末のこのブラウザに残ります。',
+    on: '記録とひとことは、同じアカウントで開いたほかの端末でも見られます。',
+    error: 'いまは、ほかの端末と合わせられていません。記録はこの端末に残っています。',
+  };
+  const LOG_MAX = 300;
+  const LOG_PAGE = 30;
+  const BREATHS = 3;
+  const HALF_BREATH = 4000;
+
+  const DECK = {};
+  try {
+    JSON.parse(document.getElementById('deck-data').textContent).cards.forEach(c => {
+      ['upright', 'reversed'].forEach(s => {
+        c[s].messages = c[s].messages.map(m => (typeof m === 'string' ? { s: m, t: 'mind' } : m));
+      });
+      DECK[c.id] = c;
+    });
+  } catch (e) { /* データが無いときは読みを出さない */ }
+
+  const $ = id => document.getElementById(id);
+  const deckEl = $('deck'), breathEl = $('breath'), breathWord = $('breath-word'), breathCount = $('breath-count');
+  const fanEl = $('fan'), spreadEl = $('spread'), hintEl = $('hint'), dailyNoteEl = $('daily-note'), readingsEl = $('readings');
+  const noteEl = $('note'), noteInput = $('note-input'), noteToast = $('note-toast');
+  const actionsEl = $('actions'), againBtn = $('again'), toastEl = $('toast');
+  const zoomEl = $('zoom'), zoomCard = $('zoom-card');
+  const reduceMotion = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  let mode = '1', spread = 'std', theme = 'any', revRate = 'half', breathOn = true, showAll = false;
+  let phase = 'idle'; // idle | breath | shuffle | fan | spread | done
+  let order = [], picks = [], drawn = [], pos = [''], flipped = new Set(), finished = false, entryKey = null;
+  let timers = [];
+  let logShown = LOG_PAGE;
+
+  // ---- 端末への保存(使えない環境でも動くようにする)
+  function load(key, fallback) {
+    try { const v = JSON.parse(localStorage.getItem('sct:' + key)); return v == null ? fallback : v; } catch (e) { return fallback; }
+  }
+  function save(key, value) {
+    try { localStorage.setItem('sct:' + key, JSON.stringify(value)); } catch (e) { /* 保存できなくても続ける */ }
+  }
+
+  // ---- 記録(引いた履歴・ひとこと・図鑑の出会い・今日の1枚)。端末どうしで合わせられる形にしておく。
+  // log: 新しい順の履歴。base: 履歴から外した分の出会いの数。floor: これ以前の履歴は base に入れ終えた、という時刻。
+  const validId = id => Number.isInteger(id) && id >= 0 && id < 22;
+  const count = n => (Number.isFinite(n) && n > 0 ? Math.floor(n) : 0);
+
+  function cleanEntry(e) {
+    if (!e || typeof e !== 'object' || !Number.isFinite(e.t) || !Array.isArray(e.cards)) return null;
+    const cards = e.cards.filter(c => c && validId(c.id)).slice(0, 3).map(c => ({ id: c.id, rev: !!c.rev }));
+    if (!cards.length) return null;
+    const out = { t: e.t, mode: e.mode === 'd' || e.mode === '3' ? e.mode : (cards.length === 3 ? '3' : '1'), theme: THEMES[e.theme] ? e.theme : 'any', cards };
+    if (out.mode === '3') out.sp = SPREADS[e.sp] ? e.sp : 'std';
+    if (typeof e.note === 'string' && e.note.trim()) out.note = e.note.trim().slice(0, 80);
+    if (Number.isInteger(e.ci) && e.ci >= 0 && e.ci < 6) out.ci = e.ci;
+    if (e.done === true) out.done = true;
+    if (Number.isFinite(e.m) && e.m > e.t) out.m = e.m;
+    return out;
+  }
+  function cleanDaily(d) {
+    if (!d || typeof d !== 'object' || typeof d.date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(d.date)) return null;
+    if (!Number.isFinite(d.t) || !validId(d.id)) return null;
+    return {
+      date: d.date, t: d.t, id: d.id, rev: !!d.rev, theme: THEMES[d.theme] ? d.theme : 'any',
+      msg: typeof d.msg === 'string' ? d.msg.slice(0, 200) : '',
+      care: typeof d.care === 'string' ? d.care.slice(0, 100) : '',
+      ci: Number.isInteger(d.ci) && d.ci >= 0 && d.ci < 6 ? d.ci : 0,
+    };
+  }
+  function foldInto(base, entry) {
+    entry.cards.forEach(c => {
+      const b = base[c.id] || (base[c.id] = { u: 0, r: 0, last: 0 });
+      b[c.rev ? 'r' : 'u']++;
+      if (entry.t > b.last) b.last = entry.t;
+    });
+  }
+  // どこから来たデータでも同じ形・同じ並びにそろえ、多すぎる履歴は base にたたむ
+  function cleanState(s) {
+    s = s && typeof s === 'object' ? s : {};
+    let floor = Number.isFinite(s.floor) && s.floor > 0 ? s.floor : 0;
+    const seen = new Set();
+    let log = (Array.isArray(s.log) ? s.log : []).map(cleanEntry)
+      .filter(e => e && e.t > floor && !seen.has(e.t) && seen.add(e.t))
+      .sort((a, b) => b.t - a.t);
+    const src = s.base && typeof s.base === 'object' ? s.base : {};
+    const raw = {};
+    for (let id = 0; id < 22; id++) {
+      const x = src[id];
+      if (x && typeof x === 'object') raw[id] = { u: count(x.u), r: count(x.r), last: Number.isFinite(x.last) ? x.last : 0 };
+    }
+    if (log.length > LOG_MAX) {
+      const removed = log.slice(LOG_MAX);
+      removed.forEach(e => foldInto(raw, e));
+      floor = Math.max(floor, removed[0].t);
+      log = log.slice(0, LOG_MAX);
+    }
+    const base = {};
+    for (let id = 0; id < 22; id++) if (raw[id] && (raw[id].u || raw[id].r)) base[id] = raw[id];
+    return { v: 2, log, base, floor, daily: cleanDaily(s.daily) };
+  }
+  // 二つの端末の記録を合わせる。同じ引きは一つにし、あとから手を入れたほうを残す。
+  function mergeStates(a, b) {
+    const floor = Math.max(a.floor, b.floor);
+    const base = {};
+    for (let id = 0; id < 22; id++) {
+      const x = a.base[id], y = b.base[id];
+      if (!x && !y) continue;
+      base[id] = { u: Math.max(x ? x.u : 0, y ? y.u : 0), r: Math.max(x ? x.r : 0, y ? y.r : 0), last: Math.max(x ? x.last : 0, y ? y.last : 0) };
+    }
+    const byT = new Map();
+    a.log.concat(b.log).forEach(e => {
+      const cur = byT.get(e.t);
+      if (!cur || (e.m || e.t) > (cur.m || cur.t)) byT.set(e.t, e);
+    });
+    let daily = a.daily;
+    if (b.daily && (!daily || b.daily.date > daily.date || (b.daily.date === daily.date && b.daily.t < daily.t))) daily = b.daily;
+    return cleanState({ log: Array.from(byT.values()), base, floor, daily });
+  }
+  function loadState() {
+    const s = load('state', null);
+    if (s && s.v === 2) return cleanState(s);
+    // 前の版の記録を引きつぐ
+    const st = cleanState({ log: load('log', []) });
+    const met = load('met', {});
+    const inLog = {};
+    st.log.forEach(e => foldInto(inLog, e));
+    const base = {};
+    for (let id = 0; id < 22; id++) {
+      const m = met && met[id];
+      if (!m || typeof m !== 'object') continue;
+      const c = inLog[id] || { u: 0, r: 0 };
+      base[id] = { u: Math.max(0, count(m.u) - c.u), r: Math.max(0, count(m.r) - c.r), last: Number.isFinite(m.last) ? m.last : 0 };
+    }
+    return cleanState({ log: st.log, base });
+  }
+  let state = loadState();
+  const hasContent = s => s.log.length > 0 || Object.keys(s.base).length > 0 || !!s.daily;
+  const findEntry = t => state.log.find(e => e.t === t);
+  function commit() {
+    state = cleanState(state);
+    save('state', state);
+    queueSync();
+  }
+  function metView() {
+    const met = {};
+    for (let id = 0; id < 22; id++) if (state.base[id]) met[id] = Object.assign({}, state.base[id]);
+    state.log.forEach(e => foldInto(met, e));
+    return met;
+  }
+  function today() {
+    const d = new Date();
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  }
+  const dailyToday = () => (state.daily && state.daily.date === today() ? state.daily : null);
+
+  // ---- ほかの端末と合わせる(Claude のページとして開いているときだけ。使えなければ端末内の保存のまま)
+  let syncDoc = null, syncChain = Promise.resolve(), syncTimer = null, lastSync = 0;
+  function setSync(kind) { $('sync-note').textContent = SYNC_TEXT[kind]; }
+  function syncNow() {
+    if (!syncDoc) return Promise.resolve();
+    syncChain = syncChain.then(async () => {
+      try {
+        const snap = await syncDoc.get();
+        const remote = snap.exists ? cleanState(snap.data()) : null;
+        const before = JSON.stringify(state);
+        if (remote) state = mergeStates(state, remote);
+        const after = JSON.stringify(state);
+        if (after !== before) { save('state', state); refreshViews(); }
+        if (hasContent(state) && (!remote || JSON.stringify(remote) !== after)) await syncDoc.set(JSON.parse(after));
+        lastSync = Date.now();
+        setSync('on');
+      } catch (e) {
+        // 書きこめない立場の人(公開リンクから来た人など)は、端末内の保存だけにする
+        if (e && (e.code === 'invalid_argument' || e.code === 'not_granted' || e.code === 'revoked')) { syncDoc = null; setSync('off'); }
+        else setSync('error');
+      }
+    });
+    return syncChain;
+  }
+  function queueSync() {
+    if (!syncDoc) return;
+    clearTimeout(syncTimer);
+    syncTimer = setTimeout(syncNow, 1500);
+  }
+  async function initSync() {
+    if (!window.claude || typeof window.claude.use !== 'function') return;
+    try {
+      const [user, db] = await Promise.all([window.claude.use('user'), window.claude.use('db')]);
+      if (!user || !db) return;
+      const uid = await user.id();
+      if (!uid) return;
+      syncDoc = db.doc('data/users/' + uid + '/tarot');
+      await syncNow();
+    } catch (e) { syncDoc = null; }
+  }
+  function refreshViews() {
+    renderLog();
+    if (!$('view-zukan').hidden) renderZukan();
+    if (phase === 'idle' && mode === 'd' && dailyToday()) showDaily();
+  }
+
+  // ---- 乱数
+  function randInt(n) {
+    if (window.crypto && crypto.getRandomValues) {
+      const buf = new Uint32Array(1);
+      const limit = Math.floor(0x100000000 / n) * n;
+      do { crypto.getRandomValues(buf); } while (buf[0] >= limit);
+      return buf[0] % n;
+    }
+    return Math.floor(Math.random() * n);
+  }
+  function shuffle(arr) {
+    for (let i = arr.length - 1; i > 0; i--) { const j = randInt(i + 1); [arr[i], arr[j]] = [arr[j], arr[i]]; }
+    return arr;
+  }
+  function randRev() {
+    const n = REV_ONE_IN[revRate];
+    return n ? randInt(n) === 0 : false;
+  }
+  // 同じカード・同じ向き・同じテーマで、ひと回りするまで同じ文が出ないようにする
+  function pickFromBag(key, n) {
+    const bags = load('bags', {});
+    let bag = Array.isArray(bags[key]) ? bags[key].filter(i => Number.isInteger(i) && i >= 0 && i < n) : [];
+    if (!bag.length) bag = Array.from({ length: n }, (_, i) => i);
+    const picked = bag.splice(randInt(bag.length), 1)[0];
+    bags[key] = bag;
+    save('bags', bags);
+    return picked;
+  }
+  function pickMessage(id, rev, side) {
+    let pool = side.messages;
+    if (theme !== 'any') { const f = pool.filter(m => m.t === theme); if (f.length) pool = f; }
+    return pool[pickFromBag(id + (rev ? 'r' : 'u') + 'm:' + theme, pool.length)].s;
+  }
+  function makeDraw(id, rev) {
+    const side = DECK[id] ? DECK[id][rev ? 'reversed' : 'upright'] : null;
+    const ci = side ? pickFromBag(id + (rev ? 'r' : 'u') + 'c', side.care.length) : 0;
+    return {
+      id, rev, ci,
+      keywords: side ? side.keywords : [],
+      message: side ? pickMessage(id, rev, side) : 'メッセージを読み込めませんでした。',
+      care: side ? side.care[ci] : '',
+    };
+  }
+
+  // ---- 部品
+  function el(tag, cls, text) {
+    const node = document.createElement(tag);
+    if (cls) node.className = cls;
+    if (text != null) node.textContent = text;
+    return node;
+  }
+  const info = id => CARDS[id];
+  const sideLabel = rev => (rev ? '逆位置' : '正位置');
+  const cardCount = () => (mode === '3' ? 3 : 1);
+  const positions = () => (mode === '3' ? SPREADS[spread].pos : mode === 'd' ? ['今日の1枚'] : ['']);
+
+  function buildBack() {
+    const back = el('span', 'back');
+    back.innerHTML = '<svg viewBox="0 0 48 48" aria-hidden="true"><use href="#emblem"/></svg>';
+    return back;
+  }
+  function buildFace(id) {
+    const [, name, latin, numeral, hue] = info(id);
+    const face = el('span', 'card-face');
+    if (CARD_IMAGES[id]) {
+      const img = el('img', 'face-img');
+      img.src = CARD_IMAGES[id];
+      img.alt = '';
+      img.draggable = false;
+      face.appendChild(img);
+      return face;
+    }
+    const art = el('span', 'front-art');
+    art.style.setProperty('--hue', hue);
+    art.appendChild(el('span', 'numeral', numeral));
+    const win = el('span', 'window');
+    const kanji = el('span', 'kanji', name);
+    kanji.style.setProperty('--k', name.length <= 2 ? '25cqw' : name.length <= 4 ? '17cqw' : '12.5cqw');
+    win.appendChild(kanji);
+    art.appendChild(win);
+    art.appendChild(el('span', 'latin-name', latin));
+    face.appendChild(art);
+    return face;
+  }
+  const flippedLabel = d => info(d.id)[1] + '、' + sideLabel(d.rev) + '。触れると大きく見られます';
+  function buildCard(d, i, open) {
+    const btn = el('button', 'card');
+    btn.type = 'button';
+    btn.style.setProperty('--i', i);
+    btn.setAttribute('aria-label', open ? flippedLabel(d) : (pos[i] || 'カード') + 'をめくる');
+    const inner = el('span', 'card-inner');
+    const back = buildBack();
+    back.classList.add('card-side');
+    const front = el('span', 'card-side card-front');
+    front.appendChild(buildFace(d.id));
+    inner.appendChild(back);
+    inner.appendChild(front);
+    btn.appendChild(inner);
+    if (d.rev) btn.classList.add('is-reversed');
+    if (open) btn.classList.add('is-flipped');
+    btn.addEventListener('click', () => flip(i, btn));
+    return btn;
+  }
+  function buildCare(text) {
+    const care = el('div', 'care');
+    care.appendChild(el('p', 'care-label', '今日の小さなセルフケア'));
+    care.appendChild(el('p', 'care-text', text));
+    const foot = el('div', 'care-foot');
+    const btn = el('button', 'done-btn', 'やってみた');
+    btn.type = 'button';
+    const entry = entryKey != null ? findEntry(entryKey) : null;
+    btn.setAttribute('aria-pressed', String(!!(entry && entry.done)));
+    const hint = el('span', 'care-hint', entry && entry.done ? '印をつけました。' : 'やれた日だけ、印をつけられます。');
+    btn.addEventListener('click', () => {
+      const e = entryKey != null ? findEntry(entryKey) : null;
+      if (!e) { hint.textContent = '記録が見つからず、印をつけられませんでした。'; return; }
+      if (e.done) delete e.done; else e.done = true;
+      e.m = Date.now();
+      const on = !!e.done;
+      commit();
+      renderLog();
+      btn.setAttribute('aria-pressed', String(on));
+      hint.textContent = on ? '印をつけました。' : '印をはずしました。';
+    });
+    foot.appendChild(btn);
+    foot.appendChild(hint);
+    care.appendChild(foot);
+    return care;
+  }
+  function buildReading(d, i) {
+    const [, name, , numeral] = info(d.id);
+    const art = el('article', 'reading');
+    art.hidden = true;
+    if (pos[i]) art.appendChild(el('p', 'reading-pos', pos[i]));
+    const title = el('h2', 'reading-title');
+    title.appendChild(el('span', 'r-num', numeral));
+    title.appendChild(el('span', '', name));
+    title.appendChild(el('span', 'pill' + (d.rev ? ' is-reversed' : ''), sideLabel(d.rev)));
+    art.appendChild(title);
+    if (d.keywords.length) {
+      const kw = el('ul', 'keywords');
+      d.keywords.forEach(k => kw.appendChild(el('li', '', k)));
+      art.appendChild(kw);
+    }
+    art.appendChild(el('p', 'message', d.message));
+    if (drawn.length === 1 && d.care) art.appendChild(buildCare(d.care));
+    return art;
+  }
+
+  // ---- 大きく見る
+  let zoomReturn = null;
+  function openZoom(id, rev) {
+    zoomReturn = document.activeElement;
+    zoomCard.textContent = '';
+    zoomCard.classList.toggle('is-reversed', !!rev);
+    zoomCard.appendChild(buildFace(id));
+    $('zoom-name').textContent = info(id)[3] + ' ' + info(id)[1] + (rev == null ? '' : '(' + sideLabel(rev) + ')');
+    zoomEl.hidden = false;
+    $('zoom-close').focus({ preventScroll: true });
+  }
+  function closeZoom() {
+    if (zoomEl.hidden) return;
+    zoomEl.hidden = true;
+    zoomCard.textContent = '';
+    if (zoomReturn && document.contains(zoomReturn)) zoomReturn.focus({ preventScroll: true });
+    zoomReturn = null;
+  }
+  zoomEl.addEventListener('click', e => { if (!e.target.closest('.zoom-caption') || e.target.id === 'zoom-close') closeZoom(); });
+  document.addEventListener('keydown', e => {
+    if (zoomEl.hidden) return;
+    if (e.key === 'Escape') { e.preventDefault(); closeZoom(); }
+    if (e.key === 'Tab') { e.preventDefault(); $('zoom-close').focus(); }
+  });
+
+  // ---- 流れ: 山札 → 呼吸 → 混ぜる → 扇から選ぶ → めくる → 読み
+  function clearTimers() { timers.forEach(clearTimeout); timers = []; }
+
+  function reset() {
+    clearTimers();
+    phase = 'idle';
+    order = []; picks = []; drawn = []; pos = positions(); flipped = new Set(); finished = false; entryKey = null;
+    deckEl.classList.remove('is-shuffling');
+    deckEl.hidden = false;
+    breathEl.hidden = true;
+    breathEl.classList.remove('is-in');
+    fanEl.hidden = true; fanEl.textContent = '';
+    spreadEl.hidden = true; spreadEl.textContent = '';
+    readingsEl.hidden = true; readingsEl.textContent = '';
+    noteEl.hidden = true; noteInput.value = ''; noteToast.textContent = '';
+    actionsEl.hidden = true; againBtn.hidden = false; toastEl.textContent = '';
+    dailyNoteEl.hidden = true;
+    hintEl.hidden = false; hintEl.textContent = HINT_IDLE[mode];
+  }
+  // 引く前の状態に戻す。今日の1枚をもう引いていれば、そのカードを出す。
+  function enterIdle() {
+    if (mode === 'd' && dailyToday()) showDaily(); else reset();
+  }
+
+  function startDraw() {
+    if (phase !== 'idle' && phase !== 'done') return;
+    if (mode === 'd' && dailyToday()) { showDaily(); return; }
+    reset();
+    if (breathOn) startBreath(); else startShuffle();
+  }
+
+  function startBreath() {
+    phase = 'breath';
+    deckEl.hidden = true;
+    hintEl.hidden = true;
+    breathEl.hidden = false;
+    void breathEl.offsetWidth; // 表示を確定させてから輪を動かす
+    let step = 0;
+    const tick = () => {
+      if (step >= BREATHS * 2) { breathEl.hidden = true; startShuffle(); return; }
+      const inhale = step % 2 === 0;
+      breathWord.textContent = inhale ? '吸って' : 'はいて';
+      breathCount.textContent = (Math.floor(step / 2) + 1) + ' / ' + BREATHS;
+      breathEl.classList.toggle('is-in', inhale);
+      step++;
+      timers.push(setTimeout(tick, HALF_BREATH));
+    };
+    tick();
+  }
+
+  function startShuffle() {
+    phase = 'shuffle';
+    deckEl.hidden = false;
+    hintEl.hidden = false;
+    hintEl.textContent = 'カードを混ぜています。';
+    order = shuffle(CARDS.map(c => c[0]));
+    if (reduceMotion) { showFan(); return; }
+    deckEl.classList.add('is-shuffling');
+    timers.push(setTimeout(showFan, 1250));
+  }
+
+  function showFan() {
+    phase = 'fan';
+    deckEl.classList.remove('is-shuffling');
+    deckEl.hidden = true;
+    picks = [];
+    fanEl.textContent = '';
+    for (let i = 0; i < CARDS.length; i++) {
+      const b = el('button', 'fan-card');
+      b.type = 'button';
+      b.style.setProperty('--i', i);
+      b.setAttribute('aria-label', (i + 1) + '枚目のカードを選ぶ');
+      b.appendChild(buildBack());
+      b.addEventListener('click', () => pick(i, b));
+      fanEl.appendChild(b);
+    }
+    fanEl.hidden = false;
+    layoutFan();
+    updateFanHint();
+  }
+
+  function layoutFan() {
+    const cards = fanEl.children;
+    const n = cards.length;
+    const W = fanEl.clientWidth;
+    if (!n || !W) return;
+    const cw = Math.max(44, Math.min(72, W / 7));
+    const ch = cw * 1264 / 848;
+    const maxA = 34 * Math.PI / 180;
+    const R = Math.max(cw * 2, (W - cw * 1.9) / (2 * Math.sin(maxA)));
+    const lift = 22;
+    fanEl.style.height = Math.ceil(R * (1 - Math.cos(maxA)) + ch + lift + 10) + 'px';
+    for (let i = 0; i < n; i++) {
+      const a = -maxA + i * (2 * maxA / (n - 1));
+      const c = cards[i];
+      c.style.width = cw + 'px';
+      c.style.left = (W / 2 + R * Math.sin(a) - cw / 2) + 'px';
+      c.style.top = (lift + R * (1 - Math.cos(a))) + 'px';
+      c.style.setProperty('--rot', (a * 180 / Math.PI).toFixed(2) + 'deg');
+    }
+  }
+
+  function updateFanHint() {
+    const n = cardCount();
+    hintEl.textContent = n === 1 ? '気になるカードを1枚、選んでください。' : '気になるカードを3枚、順に選んでください。あと' + (n - picks.length) + '枚。';
+  }
+
+  function pick(i, btn) {
+    const n = cardCount();
+    if (phase !== 'fan' || picks.length >= n || btn.classList.contains('is-picked')) return;
+    btn.classList.add('is-picked');
+    btn.setAttribute('aria-pressed', 'true');
+    picks.push(i);
+    drawn.push(makeDraw(order[i], randRev()));
+    if (picks.length === n) {
+      phase = 'spread';
+      hintEl.textContent = '';
+      timers.push(setTimeout(() => showSpread(false), reduceMotion ? 0 : 450));
+    } else {
+      updateFanHint();
+    }
+  }
+
+  function showSpread(open) {
+    fanEl.hidden = true;
+    fanEl.textContent = '';
+    spreadEl.textContent = '';
+    readingsEl.textContent = '';
+    spreadEl.dataset.count = String(drawn.length);
+    drawn.forEach((d, i) => {
+      const slot = el('div', 'slot');
+      if (pos[i]) slot.appendChild(el('span', 'slot-label', pos[i]));
+      slot.appendChild(buildCard(d, i, open));
+      spreadEl.appendChild(slot);
+      const reading = buildReading(d, i);
+      reading.hidden = !open;
+      readingsEl.appendChild(reading);
+    });
+    spreadEl.hidden = false;
+    readingsEl.hidden = !open;
+    if (open) return;
+    hintEl.textContent = HINT_DEALT;
+    const first = spreadEl.querySelector('.card');
+    if (first) first.focus({ preventScroll: true });
+  }
+
+  function flip(i, btn) {
+    const d = drawn[i];
+    if (flipped.has(i)) { openZoom(d.id, d.rev); return; }
+    flipped.add(i);
+    btn.classList.add('is-flipped');
+    btn.setAttribute('aria-label', flippedLabel(d));
+    timers.push(setTimeout(() => {
+      readingsEl.hidden = false;
+      readingsEl.children[i].hidden = false;
+      if (flipped.size === drawn.length) finish();
+    }, reduceMotion ? 0 : 500));
+  }
+
+  function finish() {
+    if (finished) return;
+    finished = true;
+    phase = 'done';
+    hintEl.hidden = true;
+    const last = drawn[drawn.length - 1];
+    entryKey = Date.now();
+    const entry = { t: entryKey, mode, theme, cards: drawn.map(d => ({ id: d.id, rev: d.rev })), ci: last.ci };
+    if (mode === '3') entry.sp = spread;
+    state.log.unshift(entry);
+    if (mode === 'd') {
+      state.daily = { date: today(), t: entryKey, id: last.id, rev: last.rev, theme, msg: last.message, care: last.care, ci: last.ci };
+      againBtn.hidden = true;
+      dailyNoteEl.hidden = false;
+    }
+    commit();
+    if (drawn.length === 3 && last.care) readingsEl.appendChild(buildCare(last.care));
+    noteEl.hidden = false;
+    actionsEl.hidden = false;
+    renderLog();
+  }
+
+  function showDaily() {
+    const d = dailyToday();
+    if (!d) { reset(); return; }
+    reset();
+    const side = DECK[d.id] ? DECK[d.id][d.rev ? 'reversed' : 'upright'] : null;
+    pos = ['今日の1枚'];
+    drawn = [{ id: d.id, rev: d.rev, ci: d.ci, keywords: side ? side.keywords : [], message: d.msg, care: d.care }];
+    flipped = new Set([0]);
+    finished = true;
+    phase = 'done';
+    entryKey = d.t;
+    deckEl.hidden = true;
+    hintEl.hidden = true;
+    showSpread(true);
+    const entry = findEntry(d.t);
+    noteInput.value = entry && entry.note ? entry.note : '';
+    noteEl.hidden = false;
+    actionsEl.hidden = false;
+    againBtn.hidden = true;
+    dailyNoteEl.hidden = false;
+  }
+
+  // ---- ひとこと
+  noteEl.addEventListener('submit', e => {
+    e.preventDefault();
+    const entry = entryKey != null ? findEntry(entryKey) : null;
+    if (!entry) { noteToast.textContent = '記録が見つからず、残せませんでした。'; return; }
+    const text = noteInput.value.trim();
+    if (text) entry.note = text; else delete entry.note;
+    entry.m = Date.now();
+    commit();
+    renderLog();
+    noteToast.textContent = text ? '残しました。' : 'ひとことを消しました。';
+  });
+
+  // ---- コピー
+  function copyText(text, toast, okText) {
+    const fallback = () => {
+      const ta = el('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      let ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+      ta.remove();
+      toast.textContent = ok ? okText : 'コピーできませんでした。';
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(() => { toast.textContent = okText; }, fallback);
+    else fallback();
+  }
+  function resultText() {
+    const lines = ['セルフケアタロット ' + new Date().toLocaleDateString('ja-JP')];
+    if (theme !== 'any') lines[0] += '(テーマ:' + THEMES[theme] + ')';
+    drawn.forEach((d, i) => {
+      const [, name, , numeral] = info(d.id);
+      lines.push('');
+      lines.push((pos[i] ? '【' + pos[i] + '】' : '') + numeral + ' ' + name + '(' + sideLabel(d.rev) + ')');
+      lines.push(d.message);
+    });
+    const care = drawn[drawn.length - 1].care;
+    if (care) { lines.push(''); lines.push('今日の小さなセルフケア:' + care); }
+    const note = noteInput.value.trim();
+    if (note) { lines.push(''); lines.push('ひとこと:' + note); }
+    return lines.join('\n');
+  }
+
+  // ---- 記録の一覧
+  function stamp(t) {
+    const d = new Date(t);
+    return (d.getMonth() + 1) + '/' + d.getDate() + ' ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+  }
+  function renderLog() {
+    const log = state.log;
+    const list = $('log-list');
+    list.textContent = '';
+    log.slice(0, logShown).forEach(entry => {
+      const li = el('li');
+      const line = el('div', 'log-line');
+      line.appendChild(el('span', 'log-date', stamp(entry.t)));
+      const names = entry.cards.map(c => CARDS[c.id][1] + '(' + (c.rev ? '逆' : '正') + ')').join('、');
+      const tags = [];
+      if (entry.mode === 'd') tags.push('今日の1枚');
+      if (entry.mode === '3' && SPREADS[entry.sp].tag) tags.push(SPREADS[entry.sp].tag);
+      if (entry.theme !== 'any') tags.push(THEMES[entry.theme]);
+      line.appendChild(el('span', '', names + tags.map(t => ' ・ ' + t).join('')));
+      if (entry.done) line.appendChild(el('span', 'log-done', 'ケアやってみた'));
+      li.appendChild(line);
+      if (entry.note) li.appendChild(el('p', 'log-note', entry.note));
+      list.appendChild(li);
+    });
+    $('log-empty').hidden = log.length > 0;
+    $('log-clear').hidden = log.length === 0;
+    $('log-more').hidden = log.length <= logShown;
+  }
+  $('log-more').addEventListener('click', () => { logShown += LOG_PAGE; renderLog(); });
+  let clearArmed = null;
+  $('log-clear').addEventListener('click', e => {
+    const btn = e.currentTarget;
+    if (clearArmed) {
+      clearTimeout(clearArmed);
+      clearArmed = null;
+      btn.textContent = '記録を消す';
+      // 一覧は消すが、図鑑の出会いの数は残す
+      state.log.forEach(entry => foldInto(state.base, entry));
+      state.floor = Math.max(state.floor, Date.now());
+      state.log = [];
+      logShown = LOG_PAGE;
+      commit();
+      renderLog();
+      return;
+    }
+    btn.textContent = 'もう一度押すと、記録の一覧をすべて消します(図鑑は残ります)';
+    clearArmed = setTimeout(() => { clearArmed = null; btn.textContent = '記録を消す'; }, 4000);
+  });
+
+  // ---- 記録の持ち出し・書き戻し
+  $('carry-copy').addEventListener('click', () => {
+    if (!hasContent(state)) { $('carry-toast').textContent = 'まだ持ち出す記録がありません。'; return; }
+    copyText(JSON.stringify(state), $('carry-toast'), 'コピーしました。別の端末の「書き戻す」に貼ってください。');
+  });
+  $('carry-apply').addEventListener('click', () => {
+    const toast = $('carry-toast');
+    let incoming = null;
+    try { incoming = JSON.parse($('carry-input').value.trim()); } catch (e) { incoming = null; }
+    if (!incoming || incoming.v !== 2 || !Array.isArray(incoming.log)) {
+      toast.textContent = '読み取れませんでした。「記録をコピー」でコピーした文字を、そのまま貼ってください。';
+      return;
+    }
+    const cleaned = cleanState(incoming);
+    state = mergeStates(state, cleaned);
+    commit();
+    $('carry-input').value = '';
+    renderLog();
+    if (!$('view-zukan').hidden) renderZukan();
+    if (phase === 'idle') enterIdle();
+    toast.textContent = '書き戻しました。いまの記録は ' + state.log.length + ' 件です。';
+  });
+
+  // ---- 図鑑
+  const grid = $('zukan-grid'), detail = $('zukan-detail');
+  let currentDetail = null;
+
+  function renderZukan() {
+    const met = metView();
+    grid.textContent = '';
+    let metCount = 0;
+    CARDS.forEach(([id, name, , numeral]) => {
+      const m = met[id];
+      const open = !!m || showAll;
+      const tile = el('button', 'tile');
+      tile.type = 'button';
+      const mini = el('span', 'mini');
+      mini.appendChild(open ? buildFace(id) : buildBack());
+      if (!open) tile.classList.add('is-hidden');
+      if (m) metCount++;
+      tile.appendChild(mini);
+      const cap = el('span', 'tile-cap');
+      cap.appendChild(el('span', 'tile-num', numeral));
+      cap.appendChild(el('span', 'tile-name', name));
+      if (m) cap.appendChild(el('span', 'tile-count', (m.u + m.r) + '回'));
+      tile.appendChild(cap);
+      tile.setAttribute('aria-label', numeral + ' ' + name + (m ? '' : '(まだ出会っていません)'));
+      if (id === currentDetail) tile.classList.add('is-current');
+      tile.addEventListener('click', () => showDetail(id));
+      grid.appendChild(tile);
+    });
+    $('zukan-count').textContent = metCount + ' / 22';
+    if (currentDetail != null) showDetail(currentDetail, false);
+  }
+
+  function keywordRow(label, rev, side) {
+    const row = el('div', 'kw-row');
+    row.appendChild(el('span', 'pill' + (rev ? ' is-reversed' : ''), label));
+    row.appendChild(el('span', '', side.keywords.join(' ・ ')));
+    return row;
+  }
+  function messageList(side) {
+    const ul = el('ul', 'msg-list');
+    Object.keys(THEMES).filter(t => t !== 'any').forEach(t => {
+      side.messages.filter(m => m.t === t).forEach(m => {
+        const li = el('li');
+        li.appendChild(el('span', 'msg-theme', THEMES[t]));
+        li.appendChild(el('span', '', m.s));
+        ul.appendChild(li);
+      });
+    });
+    return ul;
+  }
+  function foldable(title, body) {
+    const d = el('details');
+    d.appendChild(el('summary', '', title));
+    d.appendChild(body);
+    return d;
+  }
+
+  function showDetail(id, scroll = true) {
+    currentDetail = id;
+    grid.querySelectorAll('.tile').forEach((t, i) => t.classList.toggle('is-current', i === id));
+    const [, name, latin, numeral] = info(id);
+    const m = metView()[id];
+    const open = !!m || showAll;
+    const data = DECK[id];
+    detail.textContent = '';
+    let mini;
+    if (open) {
+      mini = el('button', 'mini');
+      mini.type = 'button';
+      mini.setAttribute('aria-label', name + 'を大きく見る');
+      mini.appendChild(buildFace(id));
+      mini.addEventListener('click', () => openZoom(id, null));
+    } else {
+      mini = el('div', 'mini');
+      mini.appendChild(buildBack());
+    }
+    detail.appendChild(mini);
+
+    const text = el('div', 'zukan-text');
+    const h = el('h2', 'reading-title');
+    h.appendChild(el('span', 'r-num', numeral));
+    h.appendChild(el('span', '', name));
+    h.appendChild(el('span', 'r-num', latin));
+    text.appendChild(h);
+    text.appendChild(el('p', 'zukan-meta', m
+      ? '出会った回数:正位置 ' + m.u + '回 ・ 逆位置 ' + m.r + '回(最後は ' + stamp(m.last) + ')'
+      : open ? 'まだ出会っていません。' : 'まだ出会っていません。引いたときに、顔が見えるようになります。'));
+    if (data) {
+      text.appendChild(keywordRow('正位置', false, data.upright));
+      text.appendChild(keywordRow('逆位置', true, data.reversed));
+      if (open) {
+        text.appendChild(foldable('正位置のメッセージ(' + data.upright.messages.length + ')', messageList(data.upright)));
+        text.appendChild(foldable('逆位置のメッセージ(' + data.reversed.messages.length + ')', messageList(data.reversed)));
+        const care = el('ul', 'care-list');
+        data.upright.care.concat(data.reversed.care).forEach(c => care.appendChild(el('li', '', c)));
+        text.appendChild(foldable('小さなセルフケア(' + care.children.length + ')', care));
+      } else {
+        text.appendChild(el('p', 'zukan-meta', 'メッセージは、出会ってから読めるようになります。'));
+      }
+    }
+    detail.appendChild(text);
+    detail.hidden = false;
+    if (scroll) detail.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'nearest' });
+  }
+
+  // ---- タブ
+  function showTab(name) {
+    const draw = name === 'draw';
+    $('view-draw').hidden = !draw;
+    $('view-zukan').hidden = draw;
+    $('tab-draw').setAttribute('aria-selected', String(draw));
+    $('tab-zukan').setAttribute('aria-selected', String(!draw));
+    if (!draw) renderZukan();
+  }
+  $('tab-draw').addEventListener('click', () => showTab('draw'));
+  $('tab-zukan').addEventListener('click', () => showTab('zukan'));
+
+  // ---- 操作
+  deckEl.addEventListener('click', startDraw);
+  againBtn.addEventListener('click', startDraw);
+  $('copy').addEventListener('click', () => { if (drawn.length) copyText(resultText(), toastEl, 'コピーしました'); });
+  $('breath-skip').addEventListener('click', () => {
+    if (phase !== 'breath') return;
+    clearTimers();
+    breathEl.hidden = true;
+    startShuffle();
+  });
+  function onRadio(name, apply) {
+    document.querySelectorAll('input[name="' + name + '"]').forEach(input => {
+      input.addEventListener('change', () => { if (input.checked) apply(input.value); });
+    });
+  }
+  onRadio('mode', v => {
+    mode = v === 'd' || v === '3' ? v : '1';
+    save('mode', mode);
+    $('row-spread').hidden = mode !== '3';
+    enterIdle();
+  });
+  onRadio('spread', v => {
+    spread = SPREADS[v] ? v : 'std';
+    save('spread', spread);
+    if (mode === '3') enterIdle();
+  });
+  onRadio('theme', v => {
+    theme = THEMES[v] ? v : 'any';
+    save('theme', theme);
+    if (phase !== 'idle' && phase !== 'done') enterIdle();
+  });
+  onRadio('rev', v => {
+    revRate = v in REV_ONE_IN ? v : 'half';
+    save('rev', revRate);
+  });
+  $('opt-breath').addEventListener('change', e => {
+    breathOn = e.currentTarget.checked;
+    save('breath', breathOn);
+  });
+  $('opt-showall').addEventListener('change', e => {
+    showAll = e.currentTarget.checked;
+    save('showall', showAll);
+    renderZukan();
+  });
+  window.addEventListener('resize', () => { if (!fanEl.hidden) layoutFan(); });
+  if (window.ResizeObserver) new ResizeObserver(() => { if (!fanEl.hidden) layoutFan(); }).observe(fanEl);
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible' && syncDoc && Date.now() - lastSync > 60000) syncNow();
+  });
+
+  // ---- 前回の設定
+  const savedMode = String(load('mode', '1'));
+  mode = savedMode === 'd' || savedMode === '3' ? savedMode : '1';
+  $('mode-' + mode).checked = true;
+  $('row-spread').hidden = mode !== '3';
+  const savedSpread = load('spread', 'std');
+  if (SPREADS[savedSpread]) { spread = savedSpread; $('spread-' + spread).checked = true; }
+  const savedTheme = load('theme', 'any');
+  if (THEMES[savedTheme]) { theme = savedTheme; $('theme-' + theme).checked = true; }
+  const savedRev = load('rev', 'half');
+  if (savedRev in REV_ONE_IN) { revRate = savedRev; $('rev-' + revRate).checked = true; }
+  breathOn = load('breath', true) !== false;
+  $('opt-breath').checked = breathOn;
+  showAll = load('showall', false) === true;
+  $('opt-showall').checked = showAll;
+
+  save('state', state);
+  renderLog();
+  enterIdle();
+  if (location.hash === '#zukan') showTab('zukan');
+  initSync();
+})();
+</script>
+
+</body>
+</html>
