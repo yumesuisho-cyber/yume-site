@@ -1,4 +1,4 @@
-﻿<!doctype html>
+<!DOCTYPE html>
 <html lang="ja">
 <head>
 <meta charset="utf-8">
@@ -17,881 +17,464 @@
 <meta name="twitter:description" content="当てない占いを根っこに、AIで絵と物語と動画を作っています。創作の裏側も、そのまま届けています。">
 <meta name="twitter:image" content="https://yumesuisho-cyber.github.io/yume-site/illust/ogp.jpg">
 <link rel="icon" href="illust/favicon.png">
+<link rel="preload" as="image" href="img/hero.webp">
+<link rel="preload" as="font" type="font/woff2" href="fonts/mincho-600.woff2" crossorigin>
 <style>
+@font-face{font-family:"Yume Mincho";src:url(fonts/mincho-600.woff2) format("woff2");font-weight:600;font-display:swap}
+@font-face{font-family:"Yume Gothic";src:url(fonts/gothic-400.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Yume Gothic";src:url(fonts/gothic-700.woff2) format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:"Yume Mincho";src:url(fonts/mincho-latin-600.woff2) format("woff2");font-weight:600;font-display:swap;unicode-range:U+0000-00FF,U+2013-2014,U+2018-201D,U+2026}
+@font-face{font-family:"Yume Gothic";src:url(fonts/gothic-latin-400.woff2) format("woff2");font-weight:400;font-display:swap;unicode-range:U+0000-00FF,U+2013-2014,U+2018-201D,U+2026}
+@font-face{font-family:"Yume Gothic";src:url(fonts/gothic-latin-700.woff2) format("woff2");font-weight:700;font-display:swap;unicode-range:U+0000-00FF,U+2013-2014,U+2018-201D,U+2026}
 :root{
-  --bg:#FFFFFF; --bg2:#FAF9FC; --ink:#3A3550; --ink-soft:#6E687F;
-  --purple:#6B4FA0; --gold:#C9A227;
-  --line:rgba(107,79,160,.16); --card:#FFFFFF;
-  --shadow:0 10px 40px rgba(58,53,80,.06);
-  --mark:rgba(155,124,214,.28); --hero-ink:#3A2E5C; --veil:rgba(255,255,255,.66);
-  --serif:"Yu Mincho","YuMincho","Hiragino Mincho ProN","HGS明朝E","MS PMincho",serif;
-  --sans:"Hiragino Kaku Gothic ProN","Yu Gothic UI","Yu Gothic","Meiryo",system-ui,sans-serif;
+  color-scheme:light;
+  --bg:#fff;--bg2:#f5f1fc;--ink:#2e2748;--soft:#6a6285;--line:#e3dcf1;--purple:#6b4fa0;--gold:#c9a227;
+  --night:#15102b;--night2:#211a42;--cream:#fff8ea;--pale:#cfc5ea;--glow:#ecd38a;--mark:#d9c8f7;
+  --mincho:"Yume Mincho","Hiragino Mincho ProN","Yu Mincho",serif;
+  --gothic:"Yume Gothic","Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;
+  --gut:max(5vw,20px);
 }
-html[data-theme="dark"]{
-  --bg:#1A1726; --bg2:#221E32; --ink:#E8E4F0; --ink-soft:#A9A2C0;
-  --line:rgba(200,180,255,.18); --card:#232032;
-  --shadow:0 10px 40px rgba(0,0,0,.35);
-  --mark:rgba(168,140,230,.42); --hero-ink:#E8E4F0; --veil:rgba(26,23,38,.55);
-}
-*{box-sizing:border-box}
-html{scroll-behavior:smooth}
-body{
-  margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);
-  font-size:18px;line-height:1.9;letter-spacing:.02em;
-  -webkit-text-size-adjust:100%;
-}
-img{max-width:100%;display:block}
-a{color:var(--purple)}
-.wrap{width:min(860px,92vw);margin:0 auto}
+/* 夜の姿は、右上のボタンを押した人だけに（設計書 §3） */
+html[data-mode=night]{color-scheme:dark;--bg:#1a1530;--bg2:#221c3d;--ink:#eae5f6;--soft:#b3a9cf;--line:#3a3260;--purple:#c3aeea;--night:#110c24;--mark:#6b4fa0}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.95 var(--gothic);overflow-x:clip;-webkit-text-size-adjust:100%;word-break:auto-phrase;text-wrap:pretty}
+img{display:block;max-width:100%;height:auto}
+a{color:inherit}
+h1,h2,h3,p,ul,dl,dd,figure{margin:0;padding:0}
+ul{list-style:none}
+h1,h2,h3{font-family:var(--mincho);font-weight:600;line-height:1.45;letter-spacing:.04em}
+h2{font-size:clamp(34px,5vw,56px)}
+h3{font-size:22px}
+button,input,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--gold);outline-offset:3px;border-radius:6px}
+mark{background:var(--mark);color:inherit;border-radius:3px}
+.nb{display:inline-block}
+.band{padding:clamp(80px,10vw,144px) var(--gut)}
+.in{max-width:1160px;margin:0 auto}
+.head{display:grid;gap:18px;margin-bottom:clamp(36px,5vw,64px)}
+.head p{color:var(--soft);max-width:36em}
+.dark{background:var(--night);color:var(--cream)}
+.dark .head p{color:var(--pale)}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:8px 30px;border-radius:99px;background:var(--glow);color:#2a2045;font-weight:700;text-decoration:none;border:0;cursor:pointer;transition:transform .25s}
+.btn:hover{transform:translateY(-2px)}
+.line{display:inline-flex;align-items:center;min-height:44px;text-decoration:underline;text-decoration-color:var(--gold);text-underline-offset:7px;text-decoration-thickness:1.5px}
 
-/* ---------- ヘッダー（検索・テーマ） ---------- */
-header.bar{
-  position:sticky;top:0;z-index:50;
-  background:var(--bg);
-  background:color-mix(in srgb,var(--bg) 88%,transparent);
-  backdrop-filter:blur(10px);border-bottom:1px solid var(--line);
-}
-.bar-in{width:min(860px,92vw);margin:0 auto;display:flex;align-items:center;gap:12px;
-  padding:12px 0;flex-wrap:wrap}
-.brand{font-family:var(--serif);font-size:19px;letter-spacing:.08em;white-space:nowrap;
-  text-decoration:none;color:var(--ink)}
-.search{flex:1 1 200px;min-width:150px;position:relative}
-.search input{
-  width:100%;font:inherit;font-size:16px;padding:10px 14px;border-radius:16px;
-  border:1px solid var(--line);background:var(--bg2);color:var(--ink);
-}
-.search input:focus{outline:2px solid var(--purple);outline-offset:1px}
-#count{font-size:13px;color:var(--purple);min-height:1.2em;padding:0 0 8px;
-  width:min(860px,92vw);margin:-4px auto 0}
-#count:empty{display:none}
-.tbtn{
-  flex:0 0 auto;width:44px;height:44px;border-radius:50%;cursor:pointer;font-size:19px;
-  border:1px solid var(--line);background:var(--bg2);color:var(--ink);line-height:1;
-}
-.tbtn:hover{border-color:var(--purple)}
+/* 上のバー：最初は夜空にとけて、スクロールすると地がつく */
+.bar{position:fixed;inset:0 0 auto;z-index:20;color:var(--cream);transition:background .3s,color .3s}
+.bar.on{background:var(--bg);color:var(--ink);box-shadow:0 1px 0 var(--line)}
+.bar>div{display:flex;align-items:center;gap:6px;height:68px;padding:0 var(--gut)}
+.logo{font:600 21px var(--mincho);letter-spacing:.12em;text-decoration:none;margin-right:auto;min-height:44px;display:flex;align-items:center}
+.nav{display:flex;gap:4px}
+.nav a{padding:0 14px;min-height:44px;display:flex;align-items:center;text-decoration:none;font-size:15px}
+.nav a:hover{text-decoration:underline;text-underline-offset:8px;text-decoration-color:var(--gold)}
+.ico{width:44px;height:44px;border:0;background:none;cursor:pointer;display:grid;place-items:center;border-radius:50%}
+.ico:hover{background:#8f7cc733}
+.ico svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#menu{display:none}
+.find{display:none!important;background:var(--bg);color:var(--ink);height:auto!important;padding-block:12px!important;border-bottom:1px solid var(--line)}
+.find.open{display:flex!important}
+.find input{flex:1;min-height:48px;padding:0 18px;border:1px solid var(--line);border-radius:99px;background:var(--bg2);font-size:16px}
+.find output{margin-left:8px;font-size:14px;color:var(--soft);white-space:nowrap}
 
-/* ---------- ヒーロー ---------- */
-.hero{position:relative;overflow:hidden;isolation:isolate;
-  display:flex;align-items:center;min-height:clamp(460px,48vw,660px)}
-.hero-img{
-  position:absolute;inset:0;z-index:-2;
-  /* 顔は画像の縦10〜35%にある。縦は上端基準にして、どの幅でも顔が切れないようにする */
-  width:100%;height:100%;object-fit:cover;object-position:66% top;
-}
-.hero-fallback{
-  position:absolute;inset:0;z-index:-3;
-  background:
-    radial-gradient(80% 120% at 20% 20%,#FFFFFF 0%,#F6F1FF 45%,#EDE6F8 100%);
-}
-html[data-theme="dark"] .hero-fallback{
-  background:radial-gradient(80% 120% at 20% 20%,#2A2440 0%,#211C33 55%,#1A1726 100%);
-}
-.hero::after{content:"";position:absolute;inset:0;z-index:-1;background:transparent}
-html[data-theme="dark"] .hero::after{background:rgba(26,23,38,.55)}
-.hero-inner{
-  width:min(860px,92vw);margin:0 auto;padding:96px 0;text-align:center;
-}
-.hero-box{
-  display:inline-block;padding:34px 30px;border-radius:20px;text-align:center;
-  background:var(--veil);backdrop-filter:blur(2px);
-}
-/* PC幅では枠を左に寄せ、右側にゆめとルナが見えるようにする。
-   これより狭いと横が足りず2人に重なるので、その場合は中央のまま */
-@media (min-width:1100px){
-  .hero-inner{width:min(1180px,92vw);text-align:left}
-  .hero-box{max-width:min(480px,42vw)}
-  .hero-img{object-position:58% top}   /* 2人を右へ寄せて枠から離す */
-}
-.rule{width:120px;height:1px;margin:0 auto;background:
-  linear-gradient(90deg,transparent,var(--gold),transparent)}
-.hero h1{
-  font-family:var(--serif);color:var(--hero-ink);
-  font-size:clamp(32px,6.4vw,52px);line-height:1.55;margin:22px 0;
-  letter-spacing:.09em;font-weight:500;
-}
-.hero .role{font-family:var(--serif);color:var(--hero-ink);font-size:clamp(16px,3.2vw,21px);
-  margin:20px 0 10px;letter-spacing:.05em}
-.hero .acts{color:var(--hero-ink);opacity:.85;font-size:clamp(12px,2.6vw,14px);
-  letter-spacing:.22em;margin:0}
-.nb{white-space:nowrap}   /* 言葉の途中で割れないようにする */
+/* 最初の画面 */
+.hero{position:relative;background:var(--night);color:var(--cream);min-height:min(100svh,900px);display:flex;align-items:flex-end;overflow:hidden}
+.hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:60% 12%}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(75deg,#15102bf2 8%,#15102ba8 32%,#15102b00 56%),linear-gradient(#15102b8c,#15102b00 18%)}
+.hero>div{position:relative;z-index:1;padding:0 var(--gut) clamp(44px,7vh,84px);width:100%}
+h1{font-size:clamp(38px,5.6vw,80px);line-height:1.32;text-shadow:0 2px 30px #15102b99}
+.hero p{margin-top:20px;font-size:17px;line-height:1.8;text-shadow:0 1px 14px #15102b}
+.hero ul{display:flex;flex-wrap:wrap;align-items:center;gap:12px 28px;margin-top:30px}
 
-/* ---------- セクション ---------- */
-.section{padding:96px 0}
-.section+.section{border-top:1px solid var(--line)}
-.section.alt{background:var(--bg2)}
-h2{
-  font-family:var(--serif);font-weight:500;font-size:clamp(24px,4.6vw,32px);
-  letter-spacing:.08em;margin:0 0 8px;line-height:1.6;
-}
-.lead{color:var(--ink-soft);font-size:15px;letter-spacing:.14em;margin:0 0 40px}
-p{margin:0 0 1.6em}
-blockquote{margin:0 0 1.6em;padding:0 0 0 20px;border-left:2px solid var(--gold);
-  color:var(--ink)}
+/* 私について */
+.about{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(32px,7vw,104px);align-items:center}
+.about figure{border-radius:300px 300px 20px 20px;overflow:hidden;background:linear-gradient(#e4d8f8,#f6f0ff);aspect-ratio:4/5}
+.about img{width:100%;height:100%;object-fit:cover;object-position:50% 0;mix-blend-mode:multiply}
+.about h2{margin-bottom:32px}
+.about p+p{margin-top:1.4em}
+.about .big{font:600 clamp(23px,2.6vw,30px)/1.75 var(--mincho);letter-spacing:.04em}
 
-/* イラスト枠 */
-.frame{
-  border-radius:16px;overflow:hidden;background:linear-gradient(135deg,#F3EEFC,#E9E2F6);
-  box-shadow:var(--shadow);margin:0 0 36px;min-height:120px;
-  display:flex;align-items:center;justify-content:center;
-}
-html[data-theme="dark"] .frame{background:linear-gradient(135deg,#2A2440,#221E32)}
-.frame img{width:100%;height:auto}
-.frame.portrait{max-width:420px;margin-left:auto;margin-right:auto}
-/* 「私について」はPCで左右に並べ、上下は中央で揃える */
-.about-grid{display:grid;gap:44px;align-items:center}
-.about-text p:last-child{margin-bottom:0}
-@media (min-width:901px){
-  .about-grid{grid-template-columns:380px 1fr}
-  .about-grid .frame{max-width:380px;margin-bottom:0}
-}
-/* 横長イラストは高さを抑え、中央を切り出す（本文が下に押し出されないように） */
-.frame.capped img{height:360px;object-fit:cover;object-position:center 42%}
-.frame .ph{color:var(--ink-soft);font-size:14px;letter-spacing:.1em;padding:56px 20px;text-align:center}
+/* MV */
+.mv{display:grid;grid-template-columns:minmax(0,8fr) minmax(0,4fr);gap:clamp(28px,4vw,56px);align-items:end}
+.play{position:relative;display:block;border-radius:20px;overflow:hidden;aspect-ratio:16/9;background:var(--night2)}
+.play img{width:100%;height:100%;object-fit:cover;transition:transform .8s}
+.play:hover img{transform:scale(1.03)}
+.play span{position:absolute;right:22px;bottom:22px;display:flex;align-items:center;gap:12px;background:#fff8eaf2;color:#2a2045;border-radius:99px;padding:10px 24px 10px 18px;font-weight:700;line-height:1.5}
+.play svg{width:16px;height:18px;fill:#6b4fa0}
+.play iframe{width:100%;height:100%;border:0}
+.mv h2{font-size:clamp(32px,3.8vw,46px);margin-bottom:18px}
+.mv small{display:block;font-size:14px;color:var(--soft);margin-top:14px}
+.mv .line{display:flex;width:fit-content}
 
-/* 動画（16:9のまま、幅に合わせて縮む） */
-.video{position:relative;aspect-ratio:16/9;border-radius:16px;overflow:hidden;
-  background:var(--bg2);box-shadow:var(--shadow);margin:0 0 12px}
-.video iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}
-p.vnote{margin:0 0 1.8em;font-size:14px;color:var(--ink-soft);letter-spacing:.04em}
+/* 作品 */
+.works{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:22px}
+.works a{grid-column:span 4;text-decoration:none}
+.works a:first-child{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);background:var(--bg);border-radius:20px;overflow:hidden;align-items:center}
+.works figure{overflow:hidden;border-radius:20px;aspect-ratio:1}
+.works a:first-child figure{border-radius:0;aspect-ratio:16/11}
+.works img{width:100%;height:100%;object-fit:cover;transition:transform .8s}
+.works a:first-child img{object-position:50% 22%}
+.works a:hover img{transform:scale(1.04)}
+.works div{padding:18px 4px 0}
+.works a:first-child div{padding:28px clamp(24px,4vw,56px)}
+.works a:first-child h3{font-size:clamp(27px,3.3vw,40px);margin-bottom:10px}
+.works p{color:var(--soft);font-size:16px;line-height:1.8}
 
-/* カードの正方形サムネイル */
-.card.media{padding:0;overflow:hidden}
-.card.media .cbody{padding:20px 18px 24px}
-.cards.four h3{font-size:17px;line-height:1.6}
-.cards.four .cbody p{font-size:15px;line-height:1.8}
-.thumb{
-  aspect-ratio:1/1;background:linear-gradient(135deg,#F3EEFC,#E9E2F6);
-  border-bottom:1px solid var(--line);
+/* よるのあそびば */
+.games{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:34px 22px}
+.games a{text-decoration:none}
+.games figure{border-radius:16px;overflow:hidden;aspect-ratio:1200/630;background:var(--night2)}
+.games img{width:100%;height:100%;object-fit:cover;transition:transform .8s}
+.games a:hover img{transform:scale(1.04)}
+.games h3{margin-top:14px;font-size:21px}
+.games p{color:var(--pale);font-size:15px;line-height:1.75}
+.games a:hover h3{color:var(--glow)}
+.tool{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(24px,4vw,56px);align-items:center;margin-top:clamp(56px,7vw,96px);padding-top:clamp(40px,5vw,64px);border-top:1px solid #3b3165}
+.tool img{border-radius:12px;width:100%}
+.tool p{color:var(--pale);margin:12px 0}
+
+/* お仕事 */
+.workhero{display:grid;grid-template-columns:minmax(0,6fr) minmax(0,6fr);gap:clamp(28px,5vw,72px);align-items:center;margin-bottom:clamp(56px,7vw,96px)}
+.workhero img{border-radius:20px;width:100%;aspect-ratio:4/3;object-fit:cover;object-position:62% 50%}
+.workhero p{margin:22px 0 26px}
+.sub{font-size:clamp(25px,2.8vw,34px);margin-bottom:28px}
+.shelf{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+.shelf a{text-decoration:none}
+.shelf figure{border-radius:16px;overflow:hidden;aspect-ratio:1280/670}
+.shelf img{width:100%;height:100%;object-fit:cover;transition:transform .8s}
+.shelf a:hover img{transform:scale(1.04)}
+.shelf h3{margin:16px 0 4px;font-size:20px}
+.shelf p{color:var(--soft);font-size:15px;line-height:1.8}
+details{border-bottom:1px solid var(--line)}
+summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:20px;min-height:72px;padding:14px 4px;font-weight:700;line-height:1.7}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"";flex:none;width:11px;height:11px;border:solid var(--purple);border-width:0 2px 2px 0;transform:rotate(45deg) translate(-3px,-3px);transition:transform .25s}
+details[open] summary::after{transform:rotate(225deg) translate(-3px,-3px)}
+details>div{padding:0 4px 30px}
+.rec{margin-top:36px;border-top:1px solid var(--line)}
+.rec li{padding:14px 0;border-top:1px solid var(--line);line-height:1.8}
+.rec li:first-child{border:0}
+.rec li a{text-underline-offset:5px;text-decoration-color:var(--gold)}
+.rec small{display:block;font-size:15px;color:var(--soft)}
+.nums{display:grid;grid-template-columns:repeat(4,auto);justify-content:space-between;gap:28px;margin:clamp(56px,7vw,96px) 0 6px;padding-top:40px;border-top:1px solid var(--line)}
+.nums dt{color:var(--soft);font-size:15px}
+.nums dd{font:600 clamp(32px,4.2vw,50px)/1.3 var(--mincho);color:var(--purple);white-space:nowrap}
+.nums small{font-size:.42em;margin-left:.2em}
+.asof{font-size:14px;color:var(--soft)}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(40px,6vw,88px);margin-top:clamp(56px,7vw,96px)}
+.two li{padding:16px 0;border-top:1px solid var(--line);line-height:1.8}
+.quote{margin-top:clamp(56px,7vw,96px);text-align:center;font:600 clamp(21px,2.6vw,32px)/1.9 var(--mincho);letter-spacing:.04em}
+.quote .btn{font:700 17px var(--gothic);margin-top:30px;letter-spacing:0}
+
+/* 発信している場所・FAQ */
+.places a{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,6fr) auto;gap:20px;align-items:center;padding:24px 4px;border-top:1px solid var(--line);text-decoration:none;transition:padding .3s}
+.places li:last-child a{border-bottom:1px solid var(--line)}
+.places a:hover{padding-left:16px}
+.places h3{font-size:clamp(22px,2.6vw,30px)}
+.places p{color:var(--soft);line-height:1.7}
+.places svg{width:26px;height:16px;fill:none;stroke:var(--gold);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.faq{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);gap:clamp(24px,5vw,72px)}
+.faq details:first-child{border-top:1px solid var(--line)}
+.faq details>div{color:var(--soft)}
+
+/* お問い合わせ */
+.contact{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(36px,6vw,96px)}
+.contact h2{margin-bottom:20px}
+.contact p{color:var(--pale)}
+.contact .mail{font:600 clamp(20px,2.2vw,27px) var(--mincho);color:var(--glow);overflow-wrap:anywhere;margin-top:22px}
+form{display:grid;gap:20px}
+label{display:grid;gap:8px;font-size:15px}
+form input,form textarea{width:100%;font-size:16px;min-height:54px;padding:14px 18px;border-radius:12px;border:1px solid #5a4e8a;background:var(--night2);color:var(--cream)}
+form textarea{min-height:160px;resize:vertical;line-height:1.8}
+::placeholder{color:#a197c4;opacity:1}
+form .btn{justify-self:start}
+form output{min-height:1.9em;color:var(--glow)}
+footer{background:var(--night);color:var(--pale);padding:28px var(--gut) 40px;font-size:14px}
+footer>div{display:flex;justify-content:space-between;align-items:center;border-top:1px solid #3b3165;padding-top:20px}
+
+/* スクロールでふわっと（対応しているブラウザだけ。止まっていても読める） */
+@media (prefers-reduced-motion:no-preference){
+  @supports (animation-timeline:view()){
+    .head,.about>*,.mv>*,.works a,.games a,.shelf a,.workhero>*{animation:up linear both;animation-timeline:view();animation-range:entry 0% entry 45%}
+    @keyframes up{from{opacity:.15;transform:translateY(34px)}}
+  }
 }
-html[data-theme="dark"] .thumb{background:linear-gradient(135deg,#2A2440,#221E32)}
-.thumb img{width:100%;height:100%;object-fit:cover;display:block}
-p.asof{margin:-1.4em 0 2.6em;font-size:15.5px;color:var(--ink-soft)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}html{scroll-behavior:auto}}
 
-/* カード */
-.cards{display:grid;gap:20px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
-.cards.four{grid-template-columns:repeat(4,1fr);gap:16px}   /* PCでは4枚を必ず1行に */
-.card{
-  background:var(--card);border:1px solid var(--line);border-radius:16px;
-  padding:28px 24px;box-shadow:var(--shadow);
-}
-.card .ico{font-size:26px;line-height:1;margin:0 0 12px}
-.card h3{font-family:var(--serif);font-size:19px;font-weight:500;margin:0 0 8px;letter-spacing:.04em}
-.card p{margin:0;font-size:16px;color:var(--ink-soft);line-height:1.85}
-a.card{text-decoration:none;color:inherit;display:block;transition:transform .35s ease,border-color .35s ease}
-a.card:hover{transform:translateY(-3px);border-color:var(--purple)}
-a.card .meta{display:inline-block;margin-top:14px;font-size:13px;color:var(--purple);letter-spacing:.08em}
-.tag{display:inline-block;font-size:12px;color:var(--gold);border:1px solid var(--gold);
-  border-radius:999px;padding:1px 10px;margin-left:8px;letter-spacing:.08em;vertical-align:middle}
-
-/* よるのあそびば（主役にならないよう、カードより一回り小さく静かに） */
-.playcard{
-  display:flex;align-items:center;gap:18px;max-width:460px;padding:14px;
-  border:1px solid var(--line);border-radius:14px;background:var(--card);
-  box-shadow:0 6px 20px rgba(58,53,80,.04);text-decoration:none;color:inherit;
-  transition:transform .35s ease,border-color .35s ease;
-}
-.playcard:hover{transform:translateY(-2px);border-color:var(--purple)}
-.playlist{display:flex;flex-direction:column;gap:14px}
-.playthumb{flex:0 0 104px;width:104px;height:104px;border-radius:10px;overflow:hidden;
-  background:linear-gradient(135deg,#F3EEFC,#E9E2F6);display:block}
-html[data-theme="dark"] .playthumb{background:linear-gradient(135deg,#2A2440,#221E32)}
-.playthumb img{width:100%;height:100%;object-fit:cover;display:block}
-.playbody{display:block;min-width:0}
-.playttl{display:block;font-family:var(--serif);font-size:17px;letter-spacing:.06em;margin:0 0 2px}
-.playsub{display:block;font-size:13.5px;color:var(--ink-soft);line-height:1.75}
-.playbtn{display:inline-block;margin-top:10px;font-size:12.5px;letter-spacing:.08em;
-  color:var(--purple);border:1px solid var(--line);border-radius:999px;padding:5px 16px}
-.playcard:hover .playbtn{border-color:var(--purple)}
-html[data-theme="dark"] .playbtn{color:#C3AEEA}   /* 夜は紫が沈むので淡く */
-@media (max-width:420px){
-  .playthumb{flex:0 0 84px;width:84px;height:84px}
-  .playcard{gap:14px;padding:12px}
-}
-
-/* リスト */
-ul.soft{list-style:none;padding:0;margin:0 0 2em}
-ul.soft li{position:relative;padding:0 0 0 24px;margin:0 0 .9em}
-ul.soft li::before{content:"";position:absolute;left:4px;top:.85em;width:6px;height:6px;
-  border-radius:50%;background:var(--gold)}
-ul.soft li .note{display:block;font-size:15.5px;color:var(--ink-soft);
-  line-height:1.85;margin-top:.3em}
-ul.soft li a{text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
-html[data-theme="dark"] ul.soft li a{color:#C3AEEA}   /* 夜は紫が沈むので淡く */
-h3.sub{font-family:var(--serif);font-weight:500;font-size:20px;letter-spacing:.06em;
-  margin:48px 0 16px}
-
-/* FAQ */
-.faq{border-top:1px solid var(--line)}
-.faq-item{border-bottom:1px solid var(--line)}
-.faq-q{
-  width:100%;text-align:left;background:none;border:0;cursor:pointer;color:var(--ink);
-  font:inherit;font-size:17px;padding:24px 40px 24px 0;position:relative;line-height:1.7;
-}
-.faq-q::after{
-  content:"＋";position:absolute;right:6px;top:50%;transform:translateY(-50%);
-  color:var(--purple);font-size:18px;transition:transform .3s ease;
-}
-.faq-item.open .faq-q::after{content:"−"}
-.faq-a{display:grid;grid-template-rows:0fr;transition:grid-template-rows .38s ease}
-.faq-item.open .faq-a{grid-template-rows:1fr}
-.faq-a>div{overflow:hidden}
-.faq-a p{margin:0;padding:0 0 26px;color:var(--ink-soft);font-size:16.5px}
-
-/* フォーム */
-form{display:grid;gap:20px;max-width:600px}
-label{display:block;font-size:15px;letter-spacing:.06em;margin:0 0 8px;color:var(--ink-soft)}
-input[type=text],input[type=email],textarea{
-  width:100%;font:inherit;font-size:17px;padding:14px 16px;border-radius:16px;
-  border:1px solid var(--line);background:var(--bg);color:var(--ink);line-height:1.7;
-}
-input:focus,textarea:focus{outline:2px solid var(--purple);outline-offset:1px}
-textarea{min-height:150px;resize:vertical}
-button.send{
-  justify-self:start;font:inherit;font-size:17px;letter-spacing:.1em;cursor:pointer;
-  padding:14px 40px;border-radius:999px;border:1px solid var(--purple);
-  background:var(--purple);color:#fff;transition:opacity .3s ease;
-}
-button.send:hover{opacity:.86}
-.thanks{color:var(--purple);font-size:16px;margin:0}
-.thanks:empty{display:none}
-.thanks.warn{color:#8A6E12}                       /* 赤は使わず、落ち着いた金で */
-html[data-theme="dark"] .thanks.warn{color:#E5C766}
-.mailto{margin:18px 0 0;font-size:14px;color:var(--ink-soft)}
-.mailto a{color:var(--purple);text-decoration:none;border-bottom:1px solid var(--line)}
-html[data-theme="dark"] .mailto a{color:#C3AEEA}
-
-/* フッター */
-footer{padding:64px 0 80px;text-align:center;border-top:1px solid var(--line);
-  color:var(--ink-soft);font-size:15px}
-footer a{display:inline-block;margin-bottom:24px;color:var(--purple);text-decoration:none;
-  letter-spacing:.1em;border-bottom:1px solid var(--line);padding-bottom:4px}
-footer .labs{margin:14px 0 0}
-footer .labs a{margin:0;font-size:11.5px;letter-spacing:.24em;color:var(--ink-soft);
-  border-bottom:0;opacity:.55;padding:0}
-footer .labs a:hover{opacity:1;color:var(--purple)}
-
-/* 検索 */
-mark.hit{background:var(--mark);color:inherit;border-radius:4px;padding:0 2px}
-.section.dim{opacity:.28;transition:opacity .35s ease}
-
-/* スクロール表示 */
-.section,.hero-box{opacity:0;transform:translateY(18px);
-  transition:opacity .9s ease,transform .9s ease}
-.section.on,.hero-box.on{opacity:1;transform:none}
-.section.on .card{opacity:1;transform:none}
-.card{opacity:0;transform:translateY(12px);
-  transition:opacity .7s ease,transform .7s ease;
-  transition-delay:calc(var(--i,0)*90ms)}
-
-@media (prefers-reduced-motion:reduce){
-  html{scroll-behavior:auto}
-  .section,.hero-box,.card{opacity:1!important;transform:none!important;transition:none!important}
-  .faq-a{transition:none}
-  a.card:hover{transform:none}
-}
-@media (max-width:900px){
-  .cards.four{grid-template-columns:repeat(2,1fr)}   /* タブレット幅も2列×2段 */
+@media (max-width:860px){
+  #menu{display:grid}
+  .nav{display:none;position:absolute;top:68px;left:0;right:0;flex-direction:column;background:var(--bg);color:var(--ink);padding:8px var(--gut) 20px;border-bottom:1px solid var(--line)}
+  .nav.open{display:flex}
+  .nav a{min-height:54px;padding:0 4px;font:600 19px var(--mincho);border-top:1px solid var(--line)}
+  .nav a:first-child{border:0}
+  .bar.menu{background:var(--bg);color:var(--ink)}
+  .about,.mv,.workhero,.two,.faq,.contact,.tool{grid-template-columns:minmax(0,1fr)}
+  .nums{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media (max-width:640px){
-  body{font-size:18px}
-  .bar-in{padding:10px 0;gap:8px}
-  .search{flex:1 1 100%;order:3}
-  .search input{font-size:16px;padding:9px 14px}
-  .hero-img{object-position:80% top}   /* 2人の顔が両方入る位置 */
-  .hero-inner{padding:76px 0 84px}
-  .hero-box{padding:26px 18px}
-  .brand{font-size:17px;margin-right:auto}
-  .section{padding:96px 0}
-  .card{padding:24px 20px}
-  .cards.four{grid-template-columns:repeat(2,1fr);gap:12px}   /* スマホは2列×2段 */
-  .card.media .cbody{padding:14px 12px 18px}
-  .cards.four h3{font-size:15.5px;letter-spacing:0;line-height:1.55}
-  .cards.four .cbody p{font-size:13.5px;line-height:1.75}
-  .frame.capped img{height:220px}
-  /* 長い行は <br> をやめ、幅に合わせて折る（端数が孤立しないように） */
-  blockquote br,#play p br,#tools p br{display:none}
+  body{font-size:16.5px}
+  /* スマホ：顔は上、文字は顔の下 */
+  .hero{display:block;min-height:0}
+  .hero img{position:static;height:auto;aspect-ratio:390/430;object-position:87% 0}
+  .hero::after{background:linear-gradient(#15102b8c,#15102b00 90px)}
+  .hero>div{padding-bottom:52px;margin-top:-84px;padding-top:84px;background:linear-gradient(#15102b00,var(--night) 84px)}
+  h1{font-size:clamp(33px,9.8vw,44px)}
+  h1,.hero p{text-shadow:none}
+  .about .big{font-size:21px}
+  .play span{right:14px;bottom:14px;font-size:15px;padding:7px 18px 7px 14px}
+  .hero p{margin-top:14px;font-size:16px}
+  .hero ul{margin-top:22px}
+  .works{gap:28px 14px}
+  .works a{grid-column:span 6}
+  .works a:first-child{grid-template-columns:minmax(0,1fr)}
+  .works a:last-child{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:center}
+  .works h3{font-size:18px;letter-spacing:0}
+  .works p{font-size:15px}
+  .games{grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 14px}
+  .games a:first-child,.games a:last-child{grid-column:1/-1}
+  .games a:nth-child(n+2):nth-child(-n+5) figure{aspect-ratio:1.1}
+  .games h3{font-size:18px}
+  .games p{font-size:14px}
+  .shelf{grid-template-columns:minmax(0,1fr);gap:34px}
+  .places a{grid-template-columns:minmax(0,1fr) auto;gap:2px 16px}
+  .places p{grid-column:1;grid-row:2}
+  .places svg{grid-row:1/3;grid-column:2}
 }
 </style>
 </head>
-<body>
+<body id="top">
 
-<header class="bar">
-  <div class="bar-in">
-    <a class="brand" href="#top">水晶ゆめ</a>
-    <div class="search">
-      <input id="q" type="search" placeholder="サイト内を検索" aria-label="サイト内を検索"
-             autocomplete="off">
-    </div>
-    <button class="tbtn" id="theme" type="button" aria-label="ダークモードを切り替える"
-            title="ダークモードを切り替える">🌙</button>
+<header class="bar" id="bar">
+  <div>
+    <a class="logo" href="#top">水晶ゆめ</a>
+    <nav class="nav" id="nav" aria-label="メニュー">
+      <a href="#works">作品</a><a href="#play">あそびば</a><a href="#work">お仕事</a><a href="#contact">お問い合わせ</a>
+    </nav>
+    <button class="ico" id="findBtn" type="button" aria-label="サイト内を検索" aria-expanded="false"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg></button>
+    <button class="ico" id="mode" type="button" aria-label="夜の表示に切り替える" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5Z"/></svg></button>
+    <button class="ico" id="menu" type="button" aria-label="メニューを開く" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M4 8h16M4 16h16"/></svg></button>
   </div>
-  <p id="count" role="status" aria-live="polite"></p>
+  <div class="find" id="find"><input id="q" type="search" placeholder="サイト内を検索" aria-label="サイト内を検索" autocomplete="off"><output id="count"></output></div>
 </header>
 
-<!-- ① ヒーロー -->
-<section class="hero" id="top">
-  <div class="hero-fallback"></div>
-  <img class="hero-img" src="illust/hero.jpg" width="1600" height="900"
-       alt="月夜の街を見下ろす水晶ゆめとルナのイラスト" decoding="async" fetchpriority="high">
-  <div class="hero-inner">
-    <div class="hero-box sbody">
-      <div class="rule"></div>
-      <h1><span class="nb">絵と物語と</span><br><span class="nb">動画を、</span><br><span class="nb">AIといっしょに</span></h1>
-      <div class="rule"></div>
-      <p class="role"><span class="nb">水晶ゆめ🔮</span><br><span class="nb">当てない占い師×夢を灯す創作家</span></p>
-      <p class="acts"><span class="nb">創作の裏側</span> <span class="nb">× ゆめとルナの物語</span>
-        <span class="nb">× ゲーム</span> <span class="nb">× 当てない占い</span></p>
+<main id="main">
+<section class="hero">
+  <img src="img/hero.webp" width="1600" height="900" alt="月夜のバルコニーで、流れ星を指さすルナと、本を抱えて見上げるゆめ">
+  <div>
+    <h1><span class="nb">絵と物語と</span><br><span class="nb">動画を、</span><br><span class="nb">AIといっしょに</span></h1>
+    <p>水晶ゆめ🔮<br><span class="nb">当てない占い師×</span><span class="nb">夢を灯す創作家</span></p>
+    <ul><li><a class="btn" href="#works">作品をみる</a></li><li><a class="line" href="#work">お仕事のご依頼</a></li></ul>
+  </div>
+</section>
+
+<section class="band" id="about">
+  <div class="in about">
+    <figure><img src="img/about.webp" width="675" height="900" alt="水晶ゆめのイラスト" loading="lazy"></figure>
+    <div>
+      <h2>私について</h2>
+      <p class="big">毎朝、オラクルカードを<span class="nb">1枚引いています。</span><br>未来を当てるためではなく、<br>今日の心を少し軽くするために。</p>
+      <p>そのカードの時間の先に、<br>作りたいものが広がっていきました。</p>
+      <p>AIといっしょに、絵を描いて、物語を書いて、<br>動画やゲームを作っています。</p>
+      <p>コードは、今も書けません。<br>それでも「こうしたい」を言葉で伝えて、<br>少しずつ形にしてきました。</p>
+      <p>相棒は、月の精霊のルナ。<br>ふたりのキャラクターデザインは、<br>きょん（るびぃ）さんです。</p>
+      <p>上手くなくても、作っていい。<br>好きから、はじめていい🌙</p>
     </div>
   </div>
 </section>
 
-<!-- ② 私について -->
-<section class="section" id="about">
-  <div class="wrap sbody">
-    <h2>私について</h2>
-    <p class="lead">ABOUT</p>
-    <div class="about-grid">
-    <div class="frame portrait">
-      <img src="illust/about.webp" width="900" height="1200"
-           alt="水晶ゆめのイラスト" loading="lazy" decoding="async">
-    </div>
-    <div class="about-text">
-    <p>
-      毎朝、オラクルカードを1枚引いています。<br>
-      未来を当てるためではなく、<br>
-      今日の心を少し軽くするために。
-    </p>
-    <p>
-      そのカードの時間の先に、<br>
-      作りたいものが広がっていきました。
-    </p>
-    <p>
-      AIといっしょに、絵を描いて、物語を書いて、<br>
-      動画やゲームを作っています。
-    </p>
-    <p>
-      コードは、今も書けません。<br>
-      それでも「こうしたい」を言葉で伝えて、<br>
-      少しずつ形にしてきました。
-    </p>
-    <p>
-      相棒は、月の精霊のルナ。<br>
-      ふたりのキャラクターデザインは、<br>
-      きょん（るびぃ）さんです。
-    </p>
-    <p>
-      上手くなくても、作っていい。<br>
-      <span class="nb">好きから、はじめていい🌙</span>
-    </p>
-    </div>
+<section class="band" id="mv" style="padding-top:0">
+  <div class="in mv">
+    <a class="play" id="mvPlay" href="https://www.youtube.com/watch?v=qDJG2trAmuM" target="_blank" rel="noopener noreferrer">
+      <img src="img/mv.webp" width="1280" height="720" alt="MV「好きから、はじまる」の一場面。アトリエで笑い合うゆめとルナ" loading="lazy">
+      <span><svg viewBox="0 0 16 18"><path d="M1 1.5v15L15 9Z"/></svg>MVを再生する</span>
+    </a>
+    <div>
+      <h2><span class="nb">好きから、</span><span class="nb">はじまる</span></h2>
+      <p>今の私を、ゆめとルナのMVにしました。</p>
+      <a class="line" href="https://note.com/yume_suisho/n/n7172bdf27d1b" target="_blank" rel="noopener noreferrer">つくるまでの話</a>
+      <a class="line" href="https://www.youtube.com/@yume_suisho0" target="_blank" rel="noopener noreferrer">ほかのアニメをみる</a>
+      <small>※歌声はAIで生成しています</small>
     </div>
   </div>
 </section>
 
-<!-- MV：好きから、はじまる -->
-<section class="section" id="mv">
-  <div class="wrap sbody">
-    <h2>好きから、はじまる</h2>
-    <p class="lead">MUSIC VIDEO</p>
-    <div class="video">
-      <iframe src="https://www.youtube-nocookie.com/embed/qDJG2trAmuM"
-              title="好きから、はじまる｜水晶ゆめの自己紹介MV"
-              loading="lazy" allowfullscreen
-              allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-              referrerpolicy="strict-origin-when-cross-origin"></iframe>
-    </div>
-    <p class="vnote">※歌声はAIで生成しています</p>
-    <p>今の私を、ゆめとルナのMVにしました。</p>
-    <p><a href="https://note.com/yume_suisho/n/n7172bdf27d1b"
-          target="_blank" rel="noopener noreferrer">つくるまでの話を、記事にしています</a></p>
-    <p><a href="https://www.youtube.com/@yume_suisho0"
-          target="_blank" rel="noopener noreferrer">ほかのアニメは、YouTubeにあります</a></p>
-  </div>
-</section>
-
-<!-- ③ 届けているもの -->
-<section class="section alt" id="works">
-  <div class="wrap sbody">
-    <h2>届けているもの</h2>
-    <p class="lead">WHAT I MAKE</p>
-    <div class="cards four">
-      <a class="card media" href="https://note.com/yume_suisho/m/m5dc87ec1d831"
-         target="_blank" rel="noopener noreferrer" style="--i:0">
-        <div class="thumb">
-          <img src="illust/card-ura.webp" width="800" height="800"
-               alt="ノートパソコンで創作する水晶ゆめとルナのイラスト" loading="lazy" decoding="async">
-        </div>
-        <div class="cbody">
-          <h3>創作の裏側</h3>
-          <p>コードが書けないまま、AIで作る道具と方法を</p>
-        </div>
-      </a>
-      <a class="card media" href="https://note.com/yume_suisho/m/m8216630093ec"
-         target="_blank" rel="noopener noreferrer" style="--i:1">
-        <div class="thumb">
-          <img src="illust/card-story.webp" width="800" height="800"
-               alt="物語の本を抱えた水晶ゆめのイラスト" loading="lazy" decoding="async">
-        </div>
-        <div class="cbody">
-          <h3>ゆめとルナの物語</h3>
-          <p>アニメと短編小説で、2人の旅を届けています</p>
-        </div>
-      </a>
-      <a class="card media" href="https://www.threads.com/@yume_suisho0"
-         target="_blank" rel="noopener noreferrer" style="--i:2">
-        <div class="thumb">
-          <img src="illust/card-4.webp" width="800" height="800"
-               alt="光の線で描いた狐の女の子のネオンラインアート" loading="lazy" decoding="async">
-        </div>
-        <div class="cbody">
-          <h3>ネオンの絵</h3>
-          <p>狐の女の子とネオンの光を、スレッズで毎日</p>
-        </div>
-      </a>
-      <a class="card media" href="https://note.com/yume_suisho"
-         target="_blank" rel="noopener noreferrer" style="--i:3">
-        <div class="thumb">
-          <img src="illust/card-1.webp" width="800" height="800"
-               alt="オラクルカードを差し出すルナのイラスト" loading="lazy" decoding="async">
-        </div>
-        <div class="cbody">
-          <h3>朝活オラクルカード</h3>
-          <p>毎朝1枚、今日の心を整える言葉を届けています</p>
-        </div>
-      </a>
+<section class="band" id="works" style="background:var(--bg2)">
+  <div class="in">
+    <div class="head"><h2>届けているもの</h2></div>
+    <div class="works">
+      <a href="https://note.com/yume_suisho/m/m8216630093ec" target="_blank" rel="noopener noreferrer"><figure><img src="img/story.webp" width="800" height="800" alt="物語の本を抱えた水晶ゆめ" loading="lazy"></figure><div><h3>ゆめとルナの物語</h3><p>アニメと短編小説で、2人の旅を届けています</p></div></a>
+      <a href="https://note.com/yume_suisho/m/m5dc87ec1d831" target="_blank" rel="noopener noreferrer"><figure><img src="img/ura.webp" width="800" height="800" alt="ノートパソコンで創作するゆめとルナ" loading="lazy"></figure><div><h3>創作の裏側</h3><p>コードが書けないまま、AIで作る道具と方法を</p></div></a>
+      <a href="https://www.threads.com/@yume_suisho0" target="_blank" rel="noopener noreferrer"><figure><img src="img/neon.webp" width="800" height="800" alt="光の線で描いた狐の女の子" loading="lazy"></figure><div><h3>ネオンの絵</h3><p>狐の女の子とネオンの光を、スレッズで毎日</p></div></a>
+      <a href="https://note.com/yume_suisho" target="_blank" rel="noopener noreferrer"><figure><img src="img/asa.webp" width="800" height="800" alt="オラクルカードを差し出すルナ" loading="lazy"></figure><div><h3><span class="nb">朝活</span><span class="nb">オラクルカード</span></h3><p>毎朝1枚、今日の心を整える言葉を届けています</p></div></a>
     </div>
   </div>
 </section>
 
-<!-- ④ 発信している場所 -->
-<section class="section" id="links">
-  <div class="wrap sbody">
-    <h2>発信している場所</h2>
-    <p class="lead">WHERE I AM</p>
-    <div class="cards">
-      <a class="card" href="https://note.com/yume_suisho"
-         target="_blank" rel="noopener noreferrer" style="--i:0">
-        <h3>note<span class="tag">メイン</span></h3>
-        <p>記事はすべてここに</p>
-        <span class="meta">ひらく →</span>
-      </a>
-      <a class="card" href="https://www.youtube.com/@yume_suisho0"
-         target="_blank" rel="noopener noreferrer" style="--i:1">
-        <h3>YouTube<span class="tag">動画を見るなら</span></h3>
-        <p>小さな物語を、アニメにして届けています</p>
-        <span class="meta">ひらく →</span>
-      </a>
-      <a class="card" href="https://www.threads.com/@yume_suisho0"
-         target="_blank" rel="noopener noreferrer" style="--i:2">
-        <h3>スレッズ<span class="tag">作品を見るなら</span></h3>
-        <p>AIイラストを毎日投稿</p>
-        <span class="meta">ひらく →</span>
-      </a>
-      <a class="card" href="https://x.com/yume_suisho"
-         target="_blank" rel="noopener noreferrer" style="--i:3">
-        <h3>X</h3>
-        <p>発信を少しずつ</p>
-        <span class="meta">ひらく →</span>
-      </a>
-      <a class="card" href="https://note.com/yume_suisho/membership"
-         target="_blank" rel="noopener noreferrer" style="--i:4">
-        <h3>noteメンバーシップ</h3>
-        <p>動画とゲームができるまでの記録と、占いの書庫</p>
-        <span class="meta">ひらく →</span>
-      </a>
+<section class="band dark" id="play">
+  <div class="in">
+    <div class="head"><h2>よるのあそびば</h2><p>がんばらないで遊べる、小さなゲームを置いています。<br>ゆめとルナと一緒に、夜のひとときをどうぞ🌙</p></div>
+    <div class="games">
+      <a href="labs/yozaki-hanabi.html"><figure><img src="img/g-hanabi.webp" width="1200" height="630" alt="浴衣のゆめとルナと、夜空の花火" loading="lazy"></figure><h3>夜咲き花火</h3><p>光をタップして、夜空に連鎖の花火を咲かせる45秒</p></a>
+      <a href="labs/hoshiakari-aim.html"><figure><picture><source media="(max-width:640px)" srcset="img/t-aim.webp"><img src="img/g-aim.webp" width="900" height="473" alt="星を狙うゆめとルナの後ろ姿" loading="lazy"></picture></figure><h3>星灯りエイム</h3><p>エイムが上手くなる…かもしれない、夜空の練習場</p></a>
+      <a href="labs/hoshi-atsume.html"><figure><picture><source media="(max-width:640px)" srcset="img/t-hoshi.webp"><img src="img/g-hoshi.webp" width="900" height="473" alt="星に囲まれたゆめとルナ" loading="lazy"></picture></figure><h3>星あつめ</h3><p>同じ色をつないで、30秒の星あつめ</p></a>
+      <a href="labs/luna-jump.html"><figure><picture><source media="(max-width:640px)" srcset="img/t-jump.webp"><img src="img/g-jump.webp" width="900" height="473" alt="雲から高く跳ねるルナ" loading="lazy"></picture></figure><h3>ルナの夜空のぼり</h3><p>ぽんぽん跳ねるルナと、30秒でどこまでのぼれるか</p></a>
+      <a href="labs/yoru-wo-kiyomeru.html"><figure><img src="img/g-yoru.webp" width="760" height="760" alt="満月の下に立つルナ" loading="lazy" style="object-position:50% 28%"></figure><h3>よるを浄める</h3><p>ルナと歩く、しずかな夜</p></a>
+      <a href="labs/tarot/"><figure><img src="img/g-tarot.webp" width="900" height="473" alt="セルフケアタロットのカード" loading="lazy"></figure><h3>セルフケアタロット</h3><p>1枚ひいて、いまの自分にひとこと。大アルカナ22枚</p></a>
+    </div>
+    <div class="tool" id="tools">
+      <img src="img/ekonte.webp" width="1200" height="389" alt="絵コンテメーカーで組んだ絵コンテ" loading="lazy">
+      <div><h3 class="sub" style="margin:0">つくる人の道具箱</h3><p>創作のとちゅうで「これがあれば楽なのに」と思った道具を、作って置いています。インストールは要りません。開けば、そのまま使えます🌿</p><a class="line" href="labs/ekonte-maker.html">絵コンテメーカーをつかってみる</a></div>
     </div>
   </div>
 </section>
 
-<!-- ⑤ お仕事のご依頼 -->
-<section class="section alt" id="work">
-  <div class="wrap sbody">
-    <h2>お仕事のご依頼</h2>
-    <p class="lead">WORK WITH ME</p>
-    <div class="frame capped">
-      <img src="illust/work.jpg" width="1400" height="788"
-           alt="書斎で創作する水晶ゆめとルナのイラスト" loading="lazy" decoding="async">
+<section class="band" id="work">
+  <div class="in">
+    <div class="workhero">
+      <div><h2><span class="nb">お仕事の</span><span class="nb">ご依頼</span></h2><p>AIアートが描けるライターは増えましたが、<br>私の持ち味は「掛け算」だと思っています。<br>物語とイラストと文章を、ひとりで形にします。</p><a class="btn" href="#contact" style="background:#6b4fa0;color:#fff">相談してみる</a></div>
+      <img src="img/work.webp" width="1400" height="788" alt="書斎で創作する水晶ゆめと、見守るルナ" loading="lazy">
     </div>
 
     <h3 class="sub">制作実績</h3>
-    <ul class="soft">
-      <li><a href="https://note.com/yume_suisho/n/n647f64b1bc5d"
-             target="_blank" rel="noopener noreferrer">Pollo AIさま｜note連載「ゆめとルナがゆく タロットの世界」</a>（2025年11月から継続制作中・PR記事50本以上、うち連載は第13話まで公開）
-        <span class="note">企画・物語・記事執筆・アニメ動画制作を担当。</span></li>
-      <li><a href="https://note.com/yume_suisho/n/n098b66711876"
-             target="_blank" rel="noopener noreferrer">Renoiseさま（AI動画・画像生成ツール）｜PR記事6本</a>（2026年8月〜12月・note）
-        <span class="note">企画・絵コンテ・動画制作から記事執筆まで担当。ほかに<a href="https://note.com/yume_suisho/n/n02d12db668cb"
-             target="_blank" rel="noopener noreferrer">冬の短編アニメ</a>、<a href="https://note.com/yume_suisho/n/ncef6282c90c3"
-             target="_blank" rel="noopener noreferrer">30秒のアニメPV</a>など。</span></li>
-      <li><a href="https://note.com/yume_suisho/n/n072eea27a256"
-             target="_blank" rel="noopener noreferrer">Newtakeさま｜「Newtakeで雪女に、温かいココアを淹れてもらいました【PR】」</a>（2026年12月・note）
-        <span class="note">ほかに<a href="https://note.com/yume_suisho/n/n6d0a9cc47dd2"
-             target="_blank" rel="noopener noreferrer">「Newtakeで、空中駅の物語と放課後のダンスを動かしてみました【PR】」</a>（2026年11月）。</span></li>
-      <li><a href="https://note.com/yume_suisho/n/ncc24a370ff4f"
-             target="_blank" rel="noopener noreferrer">Wondershareさま｜Filmora 16のPR記事</a>（2026年12月・note）</li>
-      <li><a href="https://note.com/yume_suisho/n/nb6ace92a7df4"
-             target="_blank" rel="noopener noreferrer">Immersive Translateさま（バイリンガル翻訳ツール）｜PR体験検証記事</a>（2026年9月・note）
-        <span class="note">ウェブページ・PDF・動画字幕・画像の4場面をPCとスマホで検証。翻訳素材はすべて自作し、料金と利用枠の実測から無料とProの線引きを図解2枚に。</span></li>
-      <li><a href="https://note.com/yume_suisho/n/nd66871d73fe6"
-             target="_blank" rel="noopener noreferrer">HIX AI Japanさま｜PR比較検証記事</a>（2026年8月・note）
-        <span class="note">5つの画像生成モデルに同じ日本語プロンプトを渡して比較。クレジット消費量を実測し、図解2枚を自作。</span></li>
-    </ul>
+    <div class="shelf">
+      <a href="https://note.com/yume_suisho/m/md94743d5a046" target="_blank" rel="noopener noreferrer"><figure><img src="img/s-tarot.webp" width="900" height="507" alt="カードから現れた隠者と、見上げるゆめとルナ" loading="lazy"></figure><h3>ゆめとルナがゆく タロットの世界</h3><p>Pollo AIさまのnote連載。企画・物語・記事・アニメ動画を担当</p></a>
+      <a href="https://note.com/yume_suisho/m/m23133bedfef8" target="_blank" rel="noopener noreferrer"><figure><img src="img/s-pollo.webp" width="900" height="506" alt="図書館で、大きな竜と向き合う司書" loading="lazy"></figure><h3>Pollo AIの動画制作と検証</h3><p>短編アニメの制作記録と、モデルの比較検証</p></a>
+      <a href="https://note.com/yume_suisho/m/m0b7f7d9c52ce" target="_blank" rel="noopener noreferrer"><figure><img src="img/s-shigoto.webp" width="900" height="471" alt="水晶ゆめのお仕事帖" loading="lazy"></figure><h3>水晶ゆめのお仕事帖</h3><p>いろいろなAIツールを試して、作った記録</p></a>
+    </div>
+    <div class="rec"><details>
+      <summary>ご一緒した企業さまと、記事の一覧</summary>
+      <div><ul>
+        <li><a href="https://note.com/yume_suisho/n/n647f64b1bc5d" target="_blank" rel="noopener noreferrer">Pollo AIさま｜note連載「ゆめとルナがゆく タロットの世界」</a><small>2025年11月から継続制作中・PR記事50本以上、うち連載は第13話まで公開。企画・物語・記事執筆・アニメ動画制作を担当。</small></li>
+        <li><a href="https://note.com/yume_suisho/n/n098b66711876" target="_blank" rel="noopener noreferrer">Renoiseさま（AI動画・画像生成ツール）｜PR記事6本</a><small>2026年8月〜12月。企画・絵コンテ・動画制作から記事執筆まで担当。ほかに<a href="https://note.com/yume_suisho/n/n02d12db668cb" target="_blank" rel="noopener noreferrer">冬の短編アニメ</a>、<a href="https://note.com/yume_suisho/n/ncef6282c90c3" target="_blank" rel="noopener noreferrer">30秒のアニメPV</a>など。</small></li>
+        <li><a href="https://note.com/yume_suisho/n/n072eea27a256" target="_blank" rel="noopener noreferrer">Newtakeさま｜「Newtakeで雪女に、温かいココアを淹れてもらいました【PR】」</a><small>2026年12月。ほかに<a href="https://note.com/yume_suisho/n/n6d0a9cc47dd2" target="_blank" rel="noopener noreferrer">「Newtakeで、空中駅の物語と放課後のダンスを動かしてみました【PR】」</a>（2026年11月）。</small></li>
+        <li><a href="https://note.com/yume_suisho/n/ncc24a370ff4f" target="_blank" rel="noopener noreferrer">Wondershareさま｜Filmora 16のPR記事</a><small>2026年12月</small></li>
+        <li><a href="https://note.com/yume_suisho/n/nb6ace92a7df4" target="_blank" rel="noopener noreferrer">Immersive Translateさま（バイリンガル翻訳ツール）｜PR体験検証記事</a><small>2026年9月。ウェブページ・PDF・動画字幕・画像の4場面をPCとスマホで検証。翻訳素材はすべて自作し、料金と利用枠の実測から無料とProの線引きを図解2枚に。</small></li>
+        <li><a href="https://note.com/yume_suisho/n/nd66871d73fe6" target="_blank" rel="noopener noreferrer">HIX AI Japanさま｜PR比較検証記事</a><small>2026年8月。5つの画像生成モデルに同じ日本語プロンプトを渡して比較。クレジット消費量を実測し、図解2枚を自作。</small></li>
+      </ul></div>
+    </details></div>
 
-    <h3 class="sub">発信の実績</h3>
-    <ul class="soft">
-      <li>note記事1,300本以上</li>
-      <li>フォロワー: note 5,828名／X 2,958名／スレッズ 8,376名</li>
-      <li>スレッズでAIイラストを毎日投稿</li>
-      <li>AIと一緒に作ったブラウザゲーム5本（<a href="#play">よるのあそびば</a>）</li>
-    </ul>
-    <p class="asof">（2026年12月時点）</p>
+    <dl class="nums">
+      <div><dt>note記事</dt><dd>1,300<small>本以上</small></dd></div>
+      <div><dt>スレッズ</dt><dd>8,376<small>名</small></dd></div>
+      <div><dt>note</dt><dd>5,828<small>名</small></dd></div>
+      <div><dt>X</dt><dd>2,958<small>名</small></dd></div>
+    </dl>
+    <p class="asof">名数はフォロワー数です（2026年12月時点）。スレッズではAIイラストを毎日投稿、AIと一緒に作ったブラウザゲームは5本。</p>
 
-    <h3 class="sub">お受けできること</h3>
-    <ul class="soft">
-      <li>AIアート×物語の連載企画・制作（キャラクター設定から物語・イラスト・動画・記事まで一貫して）</li>
-      <li>AIツールの実践レビュー・メイキング記事（初めて触るツールも、試す期間をいただいた上で正直に）</li>
-      <li>AI動画の制作（企画・絵コンテ・生成・仕上げまで）</li>
-      <li>記事用イラスト・挿絵の制作（比較図・手順図などの図解も）</li>
-    </ul>
-
-    <h3 class="sub">私の強み</h3>
-    <blockquote>
-      AIアートが描けるライターは増えましたが、<br>
-      私の持ち味は「掛け算」だと思っています。
-    </blockquote>
-    <ul class="soft">
-      <li>物語とイラストと文章を、ひとりで完結できること</li>
-      <li>料金や消費クレジットを実際に測ってから、正直に書くこと</li>
-      <li>占い×セルフケアの発信を毎日続けてきた語り口</li>
-      <li>HSP気質の当事者として、繊細な読者に寄り添う視点</li>
-      <li>推し活・VTuber文化への理解</li>
-    </ul>
-
-    <blockquote>
-      にぎやかに煽るのではなく、静かに信頼を積む発信が<br>お役に立てそうでしたら、ぜひご相談ください🌙
-    </blockquote>
+    <div class="two">
+      <div><h3 class="sub">お受けできること</h3><ul>
+        <li>AIアート×物語の連載企画・制作（キャラクター設定から物語・イラスト・動画・記事まで一貫して）</li>
+        <li>AIツールの実践レビュー・メイキング記事（初めて触るツールも、試す期間をいただいた上で正直に）</li>
+        <li>AI動画の制作（企画・絵コンテ・生成・仕上げまで）</li>
+        <li>記事用イラスト・挿絵の制作（比較図・手順図などの図解も）</li></ul></div>
+      <div><h3 class="sub">私の強み</h3><ul>
+        <li>物語とイラストと文章を、ひとりで完結できること</li>
+        <li>料金や消費クレジットを実際に測ってから、正直に書くこと</li>
+        <li>占い×セルフケアの発信を毎日続けてきた語り口</li>
+        <li>HSP気質の当事者として、繊細な読者に寄り添う視点</li>
+        <li>推し活・VTuber文化への理解</li></ul></div>
+    </div>
+    <p class="quote"><span class="nb">にぎやかに煽るのではなく、</span><br><span class="nb">静かに信頼を積む発信が</span><span class="nb">お役に立てそうでしたら、</span><br><span class="nb">ぜひご相談ください🌙</span></p>
   </div>
 </section>
 
-<!-- ⑥ よくある質問 -->
-<section class="section" id="faq">
-  <div class="wrap sbody">
+<section class="band" id="links" style="background:var(--bg2)">
+  <div class="in">
+    <div class="head"><h2>発信している場所</h2></div>
+    <ul class="places" id="places">
+      <li><a href="https://note.com/yume_suisho" target="_blank" rel="noopener noreferrer"><h3>note</h3><p>記事はすべてここに</p><svg viewBox="0 0 26 16"><path d="M1 8h23M17 1l7 7-7 7"/></svg></a></li>
+      <li><a href="https://www.youtube.com/@yume_suisho0" target="_blank" rel="noopener noreferrer"><h3>YouTube</h3><p>小さな物語を、アニメにして届けています</p><svg viewBox="0 0 26 16"><path d="M1 8h23M17 1l7 7-7 7"/></svg></a></li>
+      <li><a href="https://www.threads.com/@yume_suisho0" target="_blank" rel="noopener noreferrer"><h3>スレッズ</h3><p>AIイラストを毎日投稿</p><svg viewBox="0 0 26 16"><path d="M1 8h23M17 1l7 7-7 7"/></svg></a></li>
+      <li><a href="https://x.com/yume_suisho" target="_blank" rel="noopener noreferrer"><h3>X</h3><p>発信を少しずつ</p><svg viewBox="0 0 26 16"><path d="M1 8h23M17 1l7 7-7 7"/></svg></a></li>
+      <li><a href="https://note.com/yume_suisho/membership" target="_blank" rel="noopener noreferrer"><h3>noteメンバーシップ</h3><p>動画とゲームができるまでの記録と、占いの書庫</p><svg viewBox="0 0 26 16"><path d="M1 8h23M17 1l7 7-7 7"/></svg></a></li>
+    </ul>
+  </div>
+</section>
+
+<section class="band" id="faq">
+  <div class="in faq">
     <h2>よくある質問</h2>
-    <p class="lead">FAQ</p>
-    <div class="faq">
-      <div class="faq-item">
-        <button class="faq-q" type="button">鑑定はしていますか？</button>
-        <div class="faq-a"><div><p>個人鑑定は行っていません。記事を通して、心を整えるヒントをお届けしています。</p></div></div>
-      </div>
-      <div class="faq-item">
-        <button class="faq-q" type="button">占いは当たりますか？</button>
-        <div class="faq-a"><div><p>当てることを目的にしていません。今日を少し楽にするための習慣として使っていただけたら嬉しいです。</p></div></div>
-      </div>
-      <div class="faq-item">
-        <button class="faq-q" type="button">イラストはどうやって作っていますか？</button>
-        <div class="faq-a"><div><p>生成AIを使っています。使ったツールは記事の中で必ずお伝えしています。</p></div></div>
-      </div>
-      <div class="faq-item">
-        <button class="faq-q" type="button">お仕事の相談は初めてでも大丈夫ですか？</button>
-        <div class="faq-a"><div><p>はい。やりたいことが固まっていない段階でも、一緒に形にするところからお手伝いできます。</p></div></div>
-      </div>
+    <div>
+      <details><summary>鑑定はしていますか？</summary><div>個人鑑定は行っていません。記事を通して、心を整えるヒントをお届けしています。</div></details>
+      <details><summary>占いは当たりますか？</summary><div>当てることを目的にしていません。今日を少し楽にするための習慣として使っていただけたら嬉しいです。</div></details>
+      <details><summary>イラストはどうやって作っていますか？</summary><div>生成AIを使っています。使ったツールは記事の中で必ずお伝えしています。</div></details>
+      <details><summary>お仕事の相談は初めてでも大丈夫ですか？</summary><div>はい。やりたいことが固まっていない段階でも、一緒に形にするところからお手伝いできます。</div></details>
     </div>
   </div>
 </section>
 
-<!-- よるのあそびば -->
-<section class="section" id="play">
-  <div class="wrap sbody">
-    <h2>よるのあそびば</h2>
-    <p class="lead">PLAYGROUND</p>
-    <p>
-      がんばらないで遊べる、小さなゲームを置いています。<br>
-      ゆめとルナと一緒に、夜のひとときをどうぞ🌙
-    </p>
-    <div class="playlist">
-    <a class="playcard" href="labs/yoru-wo-kiyomeru.html">
-      <span class="playthumb">
-        <img src="illust/luna-play.jpg" width="420" height="420"
-             alt="「よるを浄める」のイラスト" loading="lazy" decoding="async">
-      </span>
-      <span class="playbody">
-        <span class="playttl">よるを浄める</span>
-        <span class="playsub">ルナと歩く、しずかな夜</span>
-        <span class="playbtn">あそんでみる</span>
-      </span>
-    </a>
-    <a class="playcard" href="labs/hoshi-atsume.html">
-      <span class="playthumb">
-        <img src="illust/hoshi-atsume-thumb.jpg" width="420" height="420"
-             alt="「星あつめ」のゆめとルナ" loading="lazy" decoding="async">
-      </span>
-      <span class="playbody">
-        <span class="playttl">星あつめ</span>
-        <span class="playsub">同じ色をつないで、30秒の星あつめ</span>
-        <span class="playbtn">あそんでみる</span>
-      </span>
-    </a>
-    <a class="playcard" href="labs/hoshiakari-aim.html">
-      <span class="playthumb">
-        <img src="illust/hoshiakari-thumb.jpg" width="420" height="420"
-             alt="「星灯りエイム」で星を狙うゆめの後ろ姿" loading="lazy" decoding="async">
-      </span>
-      <span class="playbody">
-        <span class="playttl">星灯りエイム</span>
-        <span class="playsub">エイムが上手くなる…かもしれない、夜空の練習場</span>
-        <span class="playbtn">あそんでみる</span>
-      </span>
-    </a>
-    <a class="playcard" href="labs/yozaki-hanabi.html">
-      <span class="playthumb">
-        <img src="illust/yozaki-hanabi-thumb.jpg" width="420" height="420"
-             alt="浴衣のゆめとルナが、川辺で花火を見上げているイラスト" loading="lazy" decoding="async">
-      </span>
-      <span class="playbody">
-        <span class="playttl">夜咲き花火</span>
-        <span class="playsub">光をタップして、夜空に連鎖の花火を咲かせる45秒</span>
-        <span class="playbtn">あそんでみる</span>
-      </span>
-    </a>
-    <a class="playcard" href="labs/luna-jump.html">
-      <span class="playthumb">
-        <img src="illust/luna-jump-thumb.jpg" width="420" height="420"
-             alt="月夜の空で、雲から高く跳ねあがるルナのイラスト" loading="lazy" decoding="async">
-      </span>
-      <span class="playbody">
-        <span class="playttl">ルナの夜空のぼり</span>
-        <span class="playsub">ぽんぽん跳ねるルナと、30秒でどこまでのぼれるか</span>
-        <span class="playbtn">あそんでみる</span>
-      </span>
-    </a>
-    <a class="playcard" href="labs/tarot/">
-      <span class="playthumb">
-        <img src="illust/tarot-thumb.jpg" width="420" height="420"
-             alt="「セルフケアタロット」のカード3枚。まんなかにゆめとルナ" loading="lazy" decoding="async">
-      </span>
-      <span class="playbody">
-        <span class="playttl">セルフケアタロット</span>
-        <span class="playsub">1枚ひいて、いまの自分にひとこと。大アルカナ22枚</span>
-        <span class="playbtn">ひいてみる</span>
-      </span>
-    </a>
-    </div>
-  </div>
-</section>
-
-<!-- つくる人の道具箱 -->
-<section class="section" id="tools">
-  <div class="wrap sbody">
-    <h2>つくる人の道具箱</h2>
-    <p class="lead">TOOLS</p>
-    <p>
-      創作のとちゅうで「これがあれば楽なのに」と思った道具を、作って置いています。<br>
-      インストールは要りません。開けば、そのまま使えます🌿
-    </p>
-    <a class="playcard" href="labs/ekonte-maker.html">
-      <span class="playthumb">
-        <img src="illust/ekonte-maker-thumb.jpg" width="420" height="420"
-             alt="「絵コンテメーカー」の画面" loading="lazy" decoding="async">
-      </span>
-      <span class="playbody">
-        <span class="playttl">絵コンテメーカー</span>
-        <span class="playsub">AI動画のカット割りを、ブラウザで組む</span>
-        <span class="playbtn">つかってみる</span>
-      </span>
-    </a>
-  </div>
-</section>
-
-<!-- ⑦ お問い合わせ -->
-<section class="section alt" id="contact">
-  <div class="wrap sbody">
-    <h2>お問い合わせ</h2>
-    <p class="lead">CONTACT</p>
-    <p>お話をうかがうところから、ゆっくりで大丈夫です。よろしければ、こちらからお声がけください💫</p>
+<section class="band dark" id="contact">
+  <div class="in contact">
+    <div><h2>お問い合わせ</h2><p>お話をうかがうところから、ゆっくりで大丈夫です。よろしければ、こちらからお声がけください💫</p><p class="mail"><a href="mailto:yumesuisho@gmail.com">yumesuisho@gmail.com</a></p></div>
     <form id="cform" action="https://formspree.io/f/xeajqkby" method="POST" novalidate>
-      <div>
-        <label for="n">お名前</label>
-        <input id="n" name="name" type="text" placeholder="水晶 ゆめ" autocomplete="name">
-      </div>
-      <div>
-        <label for="m">メールアドレス</label>
-        <input id="m" name="email" type="email" placeholder="you@example.com" autocomplete="email">
-      </div>
-      <div>
-        <label for="b">ご相談内容</label>
-        <textarea id="b" name="message" placeholder="まだ固まっていない段階でも構いません。思っていることをそのまま書いてみてください。"></textarea>
-      </div>
-      <button class="send" type="submit">送信する</button>
-      <p class="thanks" id="thanks"></p>
+      <label>お名前<input id="f-name" name="name" type="text" placeholder="水晶 ゆめ" autocomplete="name"></label>
+      <label>メールアドレス<input id="f-mail" name="email" type="email" placeholder="you@example.com" autocomplete="email"></label>
+      <label>ご相談内容<textarea id="f-body" name="message" placeholder="まだ固まっていない段階でも構いません。思っていることをそのまま書いてみてください。"></textarea></label>
+      <button class="btn" type="submit">送信する</button>
+      <output id="thanks"></output>
     </form>
-    <p class="mailto">メールでも: <a href="mailto:yumesuisho@gmail.com">yumesuisho@gmail.com</a></p>
   </div>
 </section>
-
-<footer>
-  <div class="wrap">
-    <a href="#top">↑ 上に戻る</a>
-    <p style="margin:0">© 水晶ゆめ</p>
-    <p class="labs"><a href="labs/yoru-wo-kiyomeru.html">labs</a></p>
-  </div>
-</footer>
+</main>
+<footer><div><span>© 水晶ゆめ</span><a class="line" href="#top">上に戻る</a></div></footer>
 
 <script>
-(function(){
-  "use strict";
-  var root=document.documentElement;
+{
+const $=i=>document.getElementById(i),root=document.documentElement;
+const bar=$('bar'),nav=$('nav'),menu=$('menu'),find=$('find'),q=$('q');
+const top_=()=>bar.classList.toggle('on',scrollY>60||find.classList.contains('open'));
+addEventListener('scroll',top_,{passive:true});top_();
 
-  /* ---------- ダークモード（localStorage が使えない環境でも落とさない） ---------- */
-  var KEY="yume-theme";
-  function ls(k,v){try{return v===undefined?localStorage.getItem(k):localStorage.setItem(k,v);}
-    catch(e){return null;}}
-  var btn=document.getElementById("theme");
-  function apply(t){
-    root.setAttribute("data-theme",t);
-    btn.textContent=(t==="dark")?"☀️":"🌙";
-    btn.setAttribute("aria-pressed",t==="dark");
+/* はじめは必ず白。夜はボタンを押した人だけ */
+const setMode=n=>{if(n)root.dataset.mode='night';else delete root.dataset.mode;$('mode').setAttribute('aria-pressed',n)};
+try{setMode(localStorage.getItem('yume-theme')==='dark')}catch(e){}
+$('mode').onclick=()=>{const n=root.dataset.mode!=='night';setMode(n);try{localStorage.setItem('yume-theme',n?'dark':'light')}catch(e){}};
+
+const openMenu=o=>{nav.classList.toggle('open',o);bar.classList.toggle('menu',o);menu.setAttribute('aria-expanded',o)};
+menu.onclick=()=>openMenu(!nav.classList.contains('open'));
+nav.onclick=()=>openMenu(false);
+
+/* 検索：一致した言葉に淡い紫の印。最初の1件まで動く */
+const clear=()=>document.querySelectorAll('main mark').forEach(m=>{const p=m.parentNode;m.replaceWith(m.textContent);p.normalize()});
+const search=()=>{
+  clear();const w=q.value.trim().toLowerCase();if(!w){$('count').textContent='';return}
+  const tw=document.createTreeWalker($('main'),NodeFilter.SHOW_TEXT),hits=[];let t,n=0;
+  while(t=tw.nextNode())if(!/SCRIPT|TEXTAREA|OUTPUT/.test(t.parentNode.nodeName)&&t.nodeValue.toLowerCase().includes(w))hits.push(t);
+  for(const h of hits){
+    const s=h.nodeValue,l=s.toLowerCase(),f=document.createDocumentFragment();let i=0,p;
+    while((p=l.indexOf(w,i))>-1){f.append(s.slice(i,p));const m=document.createElement('mark');m.textContent=s.slice(p,p+w.length);f.append(m);i=p+w.length;n++}
+    f.append(s.slice(i));const d=h.parentNode.closest('details');if(d)d.open=true;h.replaceWith(f);
   }
-  /* 初回は必ずライト（白ベース）。端末のダーク設定は初期表示に使わない。
-     ダークになるのは右上のトグルを押したときだけで、その選択だけを次回に引き継ぐ */
-  var saved=ls(KEY);
-  apply(saved==="dark"?"dark":"light");
-  btn.addEventListener("click",function(){
-    var t=(root.getAttribute("data-theme")==="dark")?"light":"dark";
-    apply(t); ls(KEY,t);
-  });
+  $('count').textContent=n?n+'件':'見つかりませんでした';
+  document.querySelector('main mark')?.scrollIntoView({block:'center'});
+};
+let timer;q.oninput=()=>{clearTimeout(timer);timer=setTimeout(search,220)};
+const openFind=o=>{find.classList.toggle('open',o);$('findBtn').setAttribute('aria-expanded',o);openMenu(false);top_();if(o)q.focus();else{q.value='';search()}};
+$('findBtn').onclick=()=>openFind(!find.classList.contains('open'));
+addEventListener('keydown',e=>{if(e.key==='Escape'){openMenu(false);if(find.classList.contains('open'))openFind(false)}});
 
-  /* ---------- スクロールでふわっと ---------- */
-  var targets=[].slice.call(document.querySelectorAll(".section,.hero-box"));
-  var reduce=window.matchMedia&&window.matchMedia("(prefers-reduced-motion:reduce)").matches;
-  if(!("IntersectionObserver" in window)||reduce){
-    targets.forEach(function(el){el.classList.add("on");});
-  }else{
-    var io=new IntersectionObserver(function(es){
-      es.forEach(function(e){ if(e.isIntersecting){e.target.classList.add("on");io.unobserve(e.target);} });
-    },{rootMargin:"0px 0px -8% 0px",threshold:.08});
-    targets.forEach(function(el){io.observe(el);});
-    setTimeout(function(){ // 念のための保険（何かで発火しなくても必ず読める）
-      targets.forEach(function(el){el.classList.add("on");});
-    },2500);
-  }
+/* お問い合わせ：ページを移動せずに送る */
+$('cform').onsubmit=async e=>{
+  e.preventDefault();const f=e.target,o=$('thanks'),b=f.querySelector('button');
+  if(!$('f-body').value.trim()){o.textContent='よろしければ、ご相談内容を書いてから送ってください。';$('f-body').focus();return}
+  o.textContent='送信しています…';b.disabled=true;
+  try{
+    const r=await fetch(f.action,{method:'POST',body:new FormData(f),headers:{Accept:'application/json'}});
+    if(!r.ok)throw 0;
+    o.textContent='ありがとうございます🌙 内容を受け取りました。';f.reset();
+  }catch(_){o.textContent='送信できませんでした。お手数ですが yumesuisho@gmail.com へ直接お送りください。'}
+  b.disabled=false;
+};
 
-  /* ---------- 画像が無くても崩れないように ---------- */
-  [].slice.call(document.querySelectorAll(".frame img,.thumb img,.hero-img")).forEach(function(img){
-    function fallback(){
-      if(img.dataset.done)return; img.dataset.done="1";
-      img.style.display="none";                       // 下地のグラデーションだけが残る
-      if(img.parentNode.classList.contains("frame")){
-        var p=document.createElement("p");
-        p.className="ph"; p.textContent="イラスト準備中";
-        img.parentNode.appendChild(p);
-      }
-    }
-    // error のときだけ差し替える（loading="lazy" はまだ読み込んでいないだけなので判定しない）
-    img.addEventListener("error",fallback);
-    if(img.complete&&img.naturalWidth===0)fallback();
-  });
-
-  /* 検索で中身を戻すため、イベントを付ける前の状態を先に保存しておく
-     （後で保存すると data-b 付きのHTMLが焼き付き、戻したあと再バインドできなくなる） */
-  var bodies=[].slice.call(document.querySelectorAll(".sbody"));
-  bodies.forEach(function(b){ b.dataset.src=b.innerHTML; });
-
-  /* ---------- FAQ・フォーム（検索で中身を戻したあとも効くように毎回バインド） ---------- */
-  function bindAll(){
-    [].slice.call(document.querySelectorAll(".faq-q")).forEach(function(q){
-      if(q.dataset.b)return; q.dataset.b="1";
-      q.setAttribute("aria-expanded","false");
-      q.addEventListener("click",function(){
-        var it=q.parentNode, open=it.classList.toggle("open");
-        q.setAttribute("aria-expanded",open?"true":"false");
-      });
-    });
-    var f=document.getElementById("cform");
-    if(f&&!f.dataset.b){
-      f.dataset.b="1";
-      f.addEventListener("submit",function(e){
-        e.preventDefault();                    // ページを移動せずに送る
-        var th=document.getElementById("thanks");
-        var btn=f.querySelector("button.send");
-        var msg=f.querySelector("[name=message]");
-        if(msg&&!msg.value.trim()){
-          th.className="thanks warn";
-          th.textContent="よろしければ、ご相談内容を書いてから送ってください。";
-          msg.focus(); return;
-        }
-        th.className="thanks"; th.textContent="送信しています…";
-        btn.disabled=true;
-        fetch(f.action,{method:"POST",body:new FormData(f),headers:{Accept:"application/json"}})
-          .then(function(r){
-            if(!r.ok)throw new Error("送信できませんでした");
-            th.className="thanks";
-            th.textContent="ありがとうございます🌙 内容を受け取りました。";
-            f.reset();
-          })
-          .catch(function(){
-            th.className="thanks warn";
-            th.textContent="送信できませんでした。お手数ですが yumesuisho@gmail.com へ直接お送りください。";
-          })
-          .then(function(){ btn.disabled=false; });
-      });
-    }
-  }
-  bindAll();
-
-  /* ---------- サイト内検索 ---------- */
-  var input=document.getElementById("q"), count=document.getElementById("count"), timer=null;
-
-  function restore(){
-    bodies.forEach(function(b){ if(b.innerHTML!==b.dataset.src)b.innerHTML=b.dataset.src; });
-    [].slice.call(document.querySelectorAll(".section")).forEach(function(s){s.classList.remove("dim");});
-    bindAll();
-  }
-  function markIn(node,needle){
-    var n=0, walker=document.createTreeWalker(node,NodeFilter.SHOW_TEXT,{
-      acceptNode:function(t){
-        var p=t.parentNode;
-        if(!p||/^(SCRIPT|STYLE|MARK|TEXTAREA|INPUT)$/.test(p.nodeName))return NodeFilter.FILTER_REJECT;
-        return t.nodeValue.toLowerCase().indexOf(needle)>-1?NodeFilter.FILTER_ACCEPT:NodeFilter.FILTER_REJECT;
-      }
-    }),hits=[],t;
-    while((t=walker.nextNode()))hits.push(t);
-    hits.forEach(function(tn){
-      var text=tn.nodeValue, low=text.toLowerCase(), frag=document.createDocumentFragment(), i=0, p;
-      while((p=low.indexOf(needle,i))>-1){
-        if(p>i)frag.appendChild(document.createTextNode(text.slice(i,p)));
-        var mk=document.createElement("mark");
-        mk.className="hit"; mk.textContent=text.substr(p,needle.length);
-        frag.appendChild(mk); i=p+needle.length; n++;
-      }
-      if(i<text.length)frag.appendChild(document.createTextNode(text.slice(i)));
-      tn.parentNode.replaceChild(frag,tn);
-    });
-    return n;
-  }
-  function run(){
-    var q=input.value.trim().toLowerCase();
-    restore();
-    if(!q){count.textContent="";return;}
-    var total=0;
-    bodies.forEach(function(b){
-      var n=markIn(b,q);
-      total+=n;
-      var sec=b.closest(".section");
-      if(sec)sec.classList.toggle("dim",n===0);
-      if(n>0){ // ヒットしたFAQは自動で開く
-        [].slice.call(b.querySelectorAll(".faq-item")).forEach(function(it){
-          if(it.querySelector("mark.hit"))it.classList.add("open");
-        });
-      }
-    });
-    bindAll();
-    count.textContent=total>0?(total+"件見つかりました"):"見つかりませんでした";
-  }
-  input.addEventListener("input",function(){clearTimeout(timer);timer=setTimeout(run,160);});
-  input.addEventListener("search",run);
-})();
+/* MV：押したら、ページの中で再生する（それまでYouTubeは読み込まない） */
+$('mvPlay').onclick=e=>{
+  if(e.ctrlKey||e.metaKey||e.shiftKey)return;e.preventDefault();
+  const d=document.createElement('div'),v=document.createElement('iframe');d.className='play';
+  v.src='https://www.youtube-nocookie.com/embed/qDJG2trAmuM?autoplay=1';v.title='好きから、はじまる｜水晶ゆめの自己紹介MV';
+  v.allow='autoplay; encrypted-media; picture-in-picture; fullscreen; web-share';v.allowFullscreen=true;v.referrerPolicy='strict-origin-when-cross-origin';
+  d.append(v);$('mvPlay').replaceWith(d);v.focus();
+};
+}
 </script>
 </body>
 </html>
-
-
